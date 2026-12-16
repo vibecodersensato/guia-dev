@@ -27,8 +27,9 @@ Vitrine pública e interativa que reúne os projetos práticos da iniciativa *Gu
 .
 ├── css/                # Reset e folha de estilos principal com layout responsivo
 ├── data/               # Catálogo declarativo de conteúdo (capa, projetos, encerramento e canais)
-├── images/             # Imagens da capa, emblemas e cenários/elementos visuais dos projetos
-├── js/                 # Módulos de carregamento, física de rolagem, renderização gráfica e interface
+├── images/             # Imagens otimizadas em WebP da capa, emblemas e cenários/elementos dos projetos
+├── js/                 # Módulos de carregamento progressivo, física de rolagem, motor 2D e interface
+├── tests/              # Testes automatizados nativos (node --test) para catálogo e ativos
 ├── index.html          # Página principal do portfólio
 ├── 404.html            # Página de endereço não encontrado com retorno automático ao início
 ├── test.html           # Página de diagnóstico de integridade do catálogo e dos ativos visuais
@@ -51,7 +52,7 @@ Vitrine pública e interativa que reúne os projetos práticos da iniciativa *Gu
 
 ## Versão atual
 
-1.1.0. O histórico completo está em [CHANGELOG.md](CHANGELOG.md).
+2.0.0. O histórico completo está em [CHANGELOG.md](CHANGELOG.md).
 
 ## 🚀 Como Visualizar
 
