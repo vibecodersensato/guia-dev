@@ -42,8 +42,27 @@
   <!-- Motor Gráfico Canvas 2D em Tela Cheia -->
   <canvas id="parallax-canvas" aria-hidden="true"></canvas>
 
-  <!-- Indicador de Navegação Lateral Rápida (Dots) -->
-  <nav id="nav-dots" aria-label="Navegação entre projetos"></nav>
+  <!-- Trilha Lateral de Navegação Rápida (Desktop > 1100px) -->
+  <nav id="nav-dots" class="nav-rail" aria-label="Navegação rápida entre cenas"></nav>
+
+  <!-- Pílula Flutuante e Lista Rápida de Navegação (Tablet e Mobile <= 1100px) -->
+  <div id="mobile-nav" class="mobile-nav" aria-label="Navegação rápida móvel">
+    <div id="mobile-nav-drawer" class="mobile-nav-drawer" role="dialog" aria-label="Índice de cenas do portfólio" hidden>
+      <div class="mobile-nav-drawer-header">
+        <span class="mobile-nav-drawer-title">Navegar para cena</span>
+        <button type="button" id="mobile-nav-close" class="mobile-nav-close" aria-label="Fechar índice de cenas">&times;</button>
+      </div>
+      <ul id="mobile-nav-list" class="mobile-nav-list"></ul>
+    </div>
+    <button type="button" id="mobile-nav-pill" class="nav-pill-mobile" aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label="Abrir índice rápido de cenas">
+      <span class="nav-pill-index" id="mobile-nav-index">Início</span>
+      <span class="nav-pill-sep" aria-hidden="true">&middot;</span>
+      <span class="nav-pill-label" id="mobile-nav-label">Capa</span>
+      <svg class="nav-pill-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="18 15 12 9 6 15"></polyline>
+      </svg>
+    </button>
+  </div>
 
   <!-- Container de Cenas Semânticas -->
   <main id="scenes-container">

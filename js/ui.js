@@ -18,9 +18,20 @@ export class UIManager {
     this.scenesContainer = document.getElementById('scenes-container');
     this.projectsContainer = document.getElementById('projects-container');
 
+    this.mobileNav = document.getElementById('mobile-nav');
+    this.mobileNavPill = document.getElementById('mobile-nav-pill');
+    this.mobileNavDrawer = document.getElementById('mobile-nav-drawer');
+    this.mobileNavList = document.getElementById('mobile-nav-list');
+    this.mobileNavClose = document.getElementById('mobile-nav-close');
+    this.mobileNavIndexEl = document.getElementById('mobile-nav-index');
+    this.mobileNavLabelEl = document.getElementById('mobile-nav-label');
+
     this.dotElements = [];
+    this.mobileNavButtons = [];
+    this.sectionsMeta = [];
     this.sectionCards = [];
     this.activeSectionIndex = 0;
+    this.isMobileDrawerOpen = false;
   }
 
   /**
@@ -407,44 +418,175 @@ export class UIManager {
   }
 
   /**
-   * Constrói os indicadores de navegação lateral (dots).
+   * Constrói a trilha lateral de navegação (desktop) e a pílula + lista rápida (mobile/tablet).
    */
   renderNavDots() {
-    if (!this.navDotsContainer) return;
-    this.navDotsContainer.innerHTML = '';
+    if (this.navDotsContainer) {
+      this.navDotsContainer.innerHTML = '';
+    }
+    if (this.mobileNavList) {
+      this.mobileNavList.innerHTML = '';
+    }
     this.dotElements = [];
+    this.mobileNavButtons = [];
 
     const heroLabel = this.projectData.hero?.navLabel || 'Início';
     const closingLabel = this.projectData.closing?.navLabel || 'Contatos';
+    const totalProjects = this.projectData.projects.length;
+    const pad2 = (n) => String(n).padStart(2, '0');
 
-    const sectionsData = [
-      { name: heroLabel, index: 0 },
-      ...this.projectData.projects.map((p, idx) => ({ name: p.title, index: idx + 1 })),
-      { name: closingLabel, index: this.projectData.projects.length + 1 }
+    this.sectionsMeta = [
+      { name: heroLabel, code: 'IN', pillIndex: 'Início', index: 0 },
+      ...this.projectData.projects.map((p, idx) => ({
+        name: p.title,
+        code: pad2(idx + 1),
+        pillIndex: `${pad2(idx + 1)}/${pad2(totalProjects)}`,
+        index: idx + 1
+      })),
+      { name: closingLabel, code: 'CT', pillIndex: 'Fim', index: totalProjects + 1 }
     ];
 
-    sectionsData.forEach((sec) => {
-      const button = document.createElement('button');
-      button.className = 'nav-dot';
-      button.dataset.index = sec.index.toString();
-      button.setAttribute('aria-label', `Navegar para seção ${sec.name}`);
+    const navigateTo = (sectionIndex) => {
+      if (this.onRequestProjectAssets && sectionIndex >= 1 && sectionIndex <= totalProjects) {
+        this.onRequestProjectAssets(sectionIndex - 1);
+      }
+      this.closeMobileDrawer(false);
+      this.parallax.scrollToSection(sectionIndex);
+    };
 
-      const tooltip = document.createElement('span');
-      tooltip.className = 'nav-dot-tooltip';
-      tooltip.textContent = sec.name;
+    this.sectionsMeta.forEach((sec) => {
+      // 1. Item da trilha lateral (Desktop > 1100px)
+      if (this.navDotsContainer) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'nav-dot';
+        button.dataset.index = sec.index.toString();
+        button.setAttribute('aria-label', `Navegar para ${sec.name}`);
 
-      button.appendChild(tooltip);
+        const label = document.createElement('span');
+        label.className = 'nav-dot-label';
+        label.textContent = sec.name;
 
-      button.addEventListener('click', () => {
-        this.parallax.scrollToSection(sec.index);
-      });
+        const code = document.createElement('span');
+        code.className = 'nav-dot-code';
+        code.textContent = sec.code;
 
-      this.navDotsContainer.appendChild(button);
-      this.dotElements.push(button);
+        const marker = document.createElement('span');
+        marker.className = 'nav-dot-marker';
+        marker.setAttribute('aria-hidden', 'true');
+
+        button.appendChild(label);
+        button.appendChild(code);
+        button.appendChild(marker);
+
+        button.addEventListener('click', () => navigateTo(sec.index));
+
+        this.navDotsContainer.appendChild(button);
+        this.dotElements.push(button);
+      }
+
+      // 2. Item da lista rápida (Mobile e Tablet <= 1100px)
+      if (this.mobileNavList) {
+        const li = document.createElement('li');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mobile-nav-item-btn';
+        btn.dataset.index = sec.index.toString();
+
+        const codeSpan = document.createElement('span');
+        codeSpan.className = 'mobile-nav-item-code';
+        codeSpan.textContent = sec.code;
+
+        const nameSpan = document.createElement('span');
+        nameSpan.textContent = sec.name;
+
+        btn.appendChild(codeSpan);
+        btn.appendChild(nameSpan);
+        btn.addEventListener('click', () => navigateTo(sec.index));
+
+        li.appendChild(btn);
+        this.mobileNavList.appendChild(li);
+        this.mobileNavButtons.push(btn);
+      }
     });
 
-    if (this.dotElements.length > 0) {
-      this.dotElements[0].classList.add('is-active');
+    this.bindMobileNavEvents();
+    this.syncActiveNavState(0);
+  }
+
+  bindMobileNavEvents() {
+    if (this._mobileNavBound) return;
+    this._mobileNavBound = true;
+
+    if (this.mobileNavPill) {
+      this.mobileNavPill.addEventListener('click', () => {
+        if (this.isMobileDrawerOpen) {
+          this.closeMobileDrawer(true);
+        } else {
+          this.openMobileDrawer();
+        }
+      });
+    }
+
+    if (this.mobileNavClose) {
+      this.mobileNavClose.addEventListener('click', () => this.closeMobileDrawer(true));
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && this.isMobileDrawerOpen) {
+        this.closeMobileDrawer(true);
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (this.isMobileDrawerOpen && this.mobileNav && !this.mobileNav.contains(e.target)) {
+        this.closeMobileDrawer(false);
+      }
+    });
+  }
+
+  openMobileDrawer() {
+    if (!this.mobileNavDrawer || !this.mobileNavPill) return;
+    this.isMobileDrawerOpen = true;
+    this.mobileNavDrawer.hidden = false;
+    this.mobileNavPill.setAttribute('aria-expanded', 'true');
+  }
+
+  closeMobileDrawer(returnFocus = false) {
+    if (!this.mobileNavDrawer || !this.mobileNavPill) return;
+    this.isMobileDrawerOpen = false;
+    this.mobileNavDrawer.hidden = true;
+    this.mobileNavPill.setAttribute('aria-expanded', 'false');
+    if (returnFocus) {
+      this.mobileNavPill.focus();
+    }
+  }
+
+  syncActiveNavState(activeIndex) {
+    this.dotElements.forEach((dot, idx) => {
+      const isCurrent = idx === activeIndex;
+      dot.classList.toggle('is-active', isCurrent);
+      if (isCurrent) {
+        dot.setAttribute('aria-current', 'location');
+      } else {
+        dot.removeAttribute('aria-current');
+      }
+    });
+
+    this.mobileNavButtons.forEach((btn, idx) => {
+      const isCurrent = idx === activeIndex;
+      btn.classList.toggle('is-active', isCurrent);
+      if (isCurrent) {
+        btn.setAttribute('aria-current', 'location');
+      } else {
+        btn.removeAttribute('aria-current');
+      }
+    });
+
+    const meta = this.sectionsMeta[activeIndex];
+    if (meta) {
+      if (this.mobileNavIndexEl) this.mobileNavIndexEl.textContent = meta.pillIndex;
+      if (this.mobileNavLabelEl) this.mobileNavLabelEl.textContent = meta.name;
     }
   }
 
@@ -473,13 +615,10 @@ export class UIManager {
 
     if (closestIndex !== this.activeSectionIndex) {
       this.activeSectionIndex = closestIndex;
-      this.dotElements.forEach((dot, idx) => {
-        if (idx === closestIndex) {
-          dot.classList.add('is-active');
-        } else {
-          dot.classList.remove('is-active');
-        }
-      });
+      this.syncActiveNavState(closestIndex);
+      if (this.onRequestProjectAssets && closestIndex >= 1 && closestIndex <= this.projectData.projects.length) {
+        this.onRequestProjectAssets(closestIndex - 1);
+      }
     }
 
     // 3. Suavização de visibilidade e transform dos cards HTML (usando cache de cards e métricas)
