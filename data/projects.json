@@ -93,9 +93,20 @@
       "buttonLabel": "Desafiar a Torre"
     },
     {
+      "id": "palavra-secreta",
+      "title": "Palavra Secreta",
+      "badge": "05 // LÓGICA & VOCABULÁRIO",
+      "element3D": "images/palavra-secreta-elemento.png",
+      "backgroundImage": "images/palavra-secreta-background.png",
+      "backgroundColor": "#122320",
+      "description": "Um jogo diário e gratuito de adivinhação de palavras de 5 letras em português, sem anúncios e sem cadastro. Descubra a palavra secreta em até 6 tentativas usando pistas visuais acessíveis, encare o desafio do dia ou explore partidas livres com listas temáticas — inclusive de Tecnologia e Programação.",
+      "projectUrl": "https://vibecodersensato.github.io/jogo-palavras/",
+      "buttonLabel": "Decifrar a Palavra"
+    },
+    {
       "id": "simulador-wifi",
       "title": "Simulador de Wi-Fi",
-      "badge": "05 // REDES & FÍSICA APLICADA",
+      "badge": "06 // REDES & FÍSICA APLICADA",
       "element3D": "images/simulador-wifi-elemento.png",
       "backgroundImage": "images/simulador-wifi-background.png",
       "backgroundColor": "#132338",
