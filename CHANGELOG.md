@@ -4,6 +4,19 @@ Todas as mudanças relevantes deste projeto são registradas aqui.
 
 ## [Não lançado]
 
+## [2.1.0] - 2026-12-16
+
+### Adicionado
+
+- Novo projeto no catálogo interativo: *GTA: Missão Vibe Coding* (posição 01 da vitrine), com cenário aéreo noturno exclusivo e elemento 3D transparente em WebP, ampliando o acervo para 9 projetos.
+- Painel informativo do *Urdume* posicionado automaticamente no meio da lista de projetos, com logo em WebP, breve explicação editorial, entrada própria na navegação rápida (`UR`) e vídeo incorporado sob demanda com privacidade aprimorada (`youtube-nocookie.com`) e link direto para o YouTube.
+- Testes automatizados (`node --test`) cobrindo a montagem da timeline com painel intermediário, validação de identificadores/URLs de vídeo e política CSP.
+
+### Alterado
+
+- Sincronização dos índices de cena entre a interface, a navegação rápida e o motor gráfico Canvas 2D para suportar painéis intermediários sem afetar a alternância visual nem as transições de fundo dos projetos.
+- Política de segurança (`Content-Security-Policy`) atualizada para autorizar apenas a miniatura (`i.ytimg.com`) e o player incorporado sob demanda (`youtube-nocookie.com`).
+
 ## [2.0.0] - 2026-12-16
 
 ### Adicionado
