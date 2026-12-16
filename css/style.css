@@ -456,8 +456,8 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  max-width: 1260px;
-  gap: clamp(2rem, 3.5vw, 3.5rem);
+  max-width: 1120px;
+  gap: clamp(1.75rem, 3vw, 2.75rem);
   margin: 0 auto;
   position: relative;
   z-index: 2;
@@ -674,12 +674,12 @@
 
 .project-stage {
   width: 100%;
-  max-width: 1200px;
+  max-width: 1080px;
   margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  padding-right: 3rem;
+  padding-right: 0;
   box-sizing: border-box;
 }
 
@@ -691,13 +691,13 @@
 .project-card {
   position: relative;
   width: 100%;
-  max-width: 560px;
+  max-width: 520px;
   background: var(--bg-card);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--border-card);
   border-radius: 24px;
-  padding: 2.5rem 2.75rem;
+  padding: 2.35rem 2.5rem;
   box-shadow: 0 28px 56px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.1);
   transition: transform var(--transition-smooth), border-color var(--transition-fast), box-shadow var(--transition-smooth);
   pointer-events: auto;

@@ -287,9 +287,6 @@ export class CanvasEngine {
     const isTablet = w <= 1100;
     const reduced = this.parallax.prefersReducedMotion;
 
-    // Alinha o elemento 3D próximo ao cartão na grade central (até 1200px) em monitores amplos/ultrawide
-    const lateralOffset = isTablet ? Math.min(w * 0.22, 210) : Math.min(w * 0.20, 280);
-
     for (let index = 0; index < projects.length; index++) {
       const proj = projects[index];
       const metrics = this.parallax.getSectionMetrics(index + 1);
@@ -301,20 +298,6 @@ export class CanvasEngine {
 
       ctx.save();
 
-      const targetCenterX = (index % 2 === 0)
-        ? (w * 0.5) + lateralOffset
-        : (w * 0.5) - lateralOffset;
-      const targetCenterY = h * 0.5;
-
-      const parallaxSpeedFactor = reduced ? 0 : (isTablet ? 0.36 : 0.52);
-      const elementParallaxY = metrics.distanceRatio * (h * parallaxSpeedFactor);
-      const levitation = reduced ? 0 : Math.sin(time * 0.002 + index * 1.5) * (isTablet ? 9 : 14);
-
-      const mouseAmpX = reduced ? 0 : (isTablet ? 14 : 24);
-      const mouseAmpY = reduced ? 0 : (isTablet ? 10 : 18);
-      const finalX = targetCenterX + (this.parallax.currentMouseX * mouseAmpX);
-      const finalY = targetCenterY + elementParallaxY + levitation + (this.parallax.currentMouseY * mouseAmpY);
-
       const scaleFactor = reduced ? 1 : Math.min(Math.max(0.76 + (metrics.visibility * 0.24), 0.65), 1.04);
       const rotation = reduced
         ? 0
@@ -324,14 +307,32 @@ export class CanvasEngine {
       const aspect = elementImg.naturalWidth / elementImg.naturalHeight;
       const targetSide = isTablet
         ? Math.min(w * 0.34, h * 0.44, 340)
-        : Math.min(w * 0.35, h * 0.50, 460);
+        : Math.min(w * 0.34, h * 0.50, 450);
       const rawW = targetSide * Math.sqrt(aspect);
       const rawH = targetSide / Math.sqrt(aspect);
-      const maxW = isTablet ? Math.min(w * 0.44, 420) : Math.min(w * 0.42, 580);
-      const maxH = isTablet ? Math.min(h * 0.56, 440) : Math.min(h * 0.64, 580);
+      const maxW = isTablet ? Math.min(w * 0.42, 400) : Math.min(w * 0.40, 540);
+      const maxH = isTablet ? Math.min(h * 0.56, 440) : Math.min(h * 0.64, 560);
       const fit = Math.min(1, maxW / rawW, maxH / rawH);
       const drawWidth = rawW * fit * scaleFactor;
       const drawHeight = rawH * fit * scaleFactor;
+
+      // Mantém distância curta e constante entre a borda interna do cartão e a borda do elemento 3D,
+      // liberando margens laterais amplas para o background em monitores largos
+      const innerAnchor = isTablet ? 14 : 18;
+      const centerOffset = innerAnchor + (drawWidth / 2);
+      const targetCenterX = (index % 2 === 0)
+        ? (w * 0.5) + centerOffset
+        : (w * 0.5) - centerOffset;
+      const targetCenterY = h * 0.5;
+
+      const parallaxSpeedFactor = reduced ? 0 : (isTablet ? 0.36 : 0.52);
+      const elementParallaxY = metrics.distanceRatio * (h * parallaxSpeedFactor);
+      const levitation = reduced ? 0 : Math.sin(time * 0.002 + index * 1.5) * (isTablet ? 9 : 14);
+
+      const mouseAmpX = reduced ? 0 : (isTablet ? 14 : 22);
+      const mouseAmpY = reduced ? 0 : (isTablet ? 10 : 16);
+      const finalX = targetCenterX + (this.parallax.currentMouseX * mouseAmpX);
+      const finalY = targetCenterY + elementParallaxY + levitation + (this.parallax.currentMouseY * mouseAmpY);
 
       ctx.translate(finalX, finalY);
       ctx.rotate(rotation);
