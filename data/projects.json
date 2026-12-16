@@ -47,6 +47,27 @@
     "avatarImage": "images/guanabara-gafanhoto.webp",
     "logoImage": "images/logo-gafanhoto.webp"
   },
+  "spotlight": {
+    "id": "urdume",
+    "navLabel": "Urdume",
+    "navCode": "UR",
+    "logoImage": "images/urdume-logo.webp",
+    "logoAlt": "Logo do Urdume",
+    "badge": "BASTIDORES // SCAFFOLD DE CONSTRUÇÃO",
+    "title": "Todos estes projetos foram feitos com o Urdume",
+    "description": "O Urdume é um scaffold para a construção de sistemas com agentes de IA. Ele organiza especificação, decisões técnicas, design, testes e memória fora do código final — para que cada projeto nasça estruturado, legível e pronto para evoluir sem virar bagunça.",
+    "highlights": [
+      "Especificação antes do código",
+      "Memória e rastreabilidade fora da aplicação",
+      "Funciona com qualquer stack ou linguagem"
+    ],
+    "position": "middle",
+    "backgroundColor": "#0b1220",
+    "videoId": "51Ywx_rT9Tc",
+    "videoTitle": "Conheça o Urdume — scaffold para construção de sistemas",
+    "watchUrl": "https://youtu.be/51Ywx_rT9Tc",
+    "watchLabel": "Assistir no YouTube"
+  },
   "projects": [
     {
       "id": "gta-2d",
