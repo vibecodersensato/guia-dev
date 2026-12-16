@@ -4,6 +4,18 @@ Todas as mudanças relevantes deste projeto são registradas aqui.
 
 ## [Não lançado]
 
+### Adicionado
+
+- Trilha lateral de navegação rápida no computador exibindo número e nome da cena ativa (expandindo todas as cenas ao passar o mouse ou focar pelo teclado).
+- Pílula flutuante na base da tela em tablets e celulares com índice e nome da cena atual, abrindo uma lista rápida acessível por toque e teclado.
+- Suíte de testes automatizados (`node --test`) validando o catálogo, os ativos otimizados em WebP e o carregamento progressivo.
+
+### Alterado
+
+- Refinamento do layout parallax em três faixas responsivas: grade ampla no computador (até 1400px), duas colunas dedicadas em tablets e coluna única fluida no celular com o elemento visual integrado no fluxo acima do texto.
+- Otimização de todas as imagens do portfólio para WebP (redução de ~94% no peso total dos ativos) e carregamento progressivo liberando a capa assim que os ativos iniciais carregam.
+- Otimização do motor gráfico e modo visual leve para celulares: cache de métricas por frame, vinheta e sombra pré-renderizadas, densidade adaptativa de partículas e resolução, pausa automática em aba inativa, suporte a `prefers-reduced-motion` e sincronização precisa da transição dos fundos.
+
 ## [1.1.0] - 2026-12-16
 
 ### Adicionado
