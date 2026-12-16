@@ -47,6 +47,10 @@ Vitrine pública e interativa que reúne os projetos práticos da iniciativa *Gu
 | Rodar em desenvolvimento | `python -m http.server 8000` (alternativa: `npx --yes serve .`) |
 | Rodar os testes | `node --test` |
 
+## Versão atual
+
+1.0.9. O histórico completo está em [CHANGELOG.md](CHANGELOG.md).
+
 ## 🚀 Como Visualizar
 
 Acesse o projeto publicado diretamente através do GitHub Pages configurado na branch `main`:
