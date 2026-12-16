@@ -4,6 +4,17 @@ Todas as mudanças relevantes deste projeto são registradas aqui.
 
 ## [Não lançado]
 
+## [1.1.0] - 2026-12-16
+
+### Adicionado
+
+- Três novos projetos no catálogo interativo (*Tamanho Real*, *Palavra Secreta* e *Quadro Vivo*), com cenários exclusivos, elementos 3D transparentes e abertura direta em nova aba, ampliando o acervo de 4 para 7 projetos.
+- Link de acesso rápido ao site publicado no topo do `README.md`.
+
+### Alterado
+
+- Reorganização da sequência de exibição dos projetos na vitrine e atualização dos links públicos no catálogo e na documentação.
+
 ## [1.0.9] - 2026-12-16
 
 ### Adicionado
