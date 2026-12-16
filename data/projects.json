@@ -1,5 +1,5 @@
 {
-  "version": "1.0.9",
+  "version": "2.0.0",
   "author": {
     "name": "Gustavo Guanabara",
     "title": "Criador, Educador & Tecnólogo",
@@ -60,9 +60,20 @@
       "buttonLabel": "Jogar GuanaBoy"
     },
     {
+      "id": "horta-encantada",
+      "title": "Horta Encantada",
+      "badge": "02 // SIMULAÇÃO & TEMPO REAL",
+      "element3D": "images/horta-encantada-elemento.webp",
+      "backgroundImage": "images/horta-encantada-background.webp",
+      "backgroundColor": "#13261d",
+      "description": "Um jogo relaxante de horta em tempo real pensado para pausas curtas do dia, sem anúncios, sem cadastro e com funcionamento offline. Plante seis tipos de sementes, regue seus canteiros, acompanhe o crescimento entre uma visita e outra e venda suas colheitas no mercado para expandir a horta.",
+      "projectUrl": "https://vibecodersensato.github.io/horta-encantada/",
+      "buttonLabel": "Cuidar da Horta"
+    },
+    {
       "id": "timeline",
       "title": "Timeline Tech",
-      "badge": "02 // ACONTECIMENTOS HISTÓRICOS",
+      "badge": "03 // ACONTECIMENTOS HISTÓRICOS",
       "element3D": "images/timeline-elemento.webp",
       "backgroundImage": "images/timeline-background.webp",
       "backgroundColor": "#23182b",
@@ -73,7 +84,7 @@
     {
       "id": "tamanho-real",
       "title": "Tamanho Real",
-      "badge": "03 // HISTÓRIA & ESCALA",
+      "badge": "04 // HISTÓRIA & ESCALA",
       "element3D": "images/tamanho-real-elemento.webp",
       "backgroundImage": "images/tamanho-real-background.webp",
       "backgroundColor": "#14212b",
@@ -84,7 +95,7 @@
     {
       "id": "torre-hanoi",
       "title": "Torre de Hanói",
-      "badge": "04 // RACIOCÍNIO & ALGORITMOS",
+      "badge": "05 // RACIOCÍNIO & ALGORITMOS",
       "element3D": "images/torre-hanoi-elemento.webp",
       "backgroundImage": "images/torre-hanoi-background.webp",
       "backgroundColor": "#23182b",
@@ -95,7 +106,7 @@
     {
       "id": "palavra-secreta",
       "title": "Palavra Secreta",
-      "badge": "05 // LÓGICA & VOCABULÁRIO",
+      "badge": "06 // LÓGICA & VOCABULÁRIO",
       "element3D": "images/palavra-secreta-elemento.webp",
       "backgroundImage": "images/palavra-secreta-background.webp",
       "backgroundColor": "#122320",
@@ -106,7 +117,7 @@
     {
       "id": "simulador-wifi",
       "title": "Simulador de Wi-Fi",
-      "badge": "06 // REDES & FÍSICA APLICADA",
+      "badge": "07 // REDES & FÍSICA APLICADA",
       "element3D": "images/simulador-wifi-elemento.webp",
       "backgroundImage": "images/simulador-wifi-background.webp",
       "backgroundColor": "#132338",
@@ -117,7 +128,7 @@
     {
       "id": "quadro-vivo",
       "title": "Quadro Vivo",
-      "badge": "07 // PRODUTIVIDADE & KANBAN",
+      "badge": "08 // PRODUTIVIDADE & KANBAN",
       "element3D": "images/quadro-vivo-elemento.webp",
       "backgroundImage": "images/quadro-vivo-background.webp",
       "backgroundColor": "#131c2e",
