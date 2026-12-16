@@ -2,6 +2,8 @@
 
 Vitrine pública e interativa que reúne os projetos práticos da iniciativa *GuIA do Desenvolvedor Moderno*, criada por Gustavo Guanabara para mostrar a iniciantes em programação e tecnologia como utilizar inteligência artificial de forma prática, criativa e responsável em projetos reais.
 
+**[Acesse o site agora mesmo →](https://vibecodersensato.github.io/guia-dev/)**
+
 ## Para quem é
 
 - **Iniciantes em tecnologia (alunos e visitantes):** descobrem projetos práticos criados com IA, entendem a proposta de cada um e acessam as demonstrações sem barreiras.
@@ -54,7 +56,7 @@ Vitrine pública e interativa que reúne os projetos práticos da iniciativa *Gu
 ## 🚀 Como Visualizar
 
 Acesse o projeto publicado diretamente através do GitHub Pages configurado na branch `main`:
-[https://gustavoguanabara.github.io/guia-dev/](https://gustavoguanabara.github.io/guia-dev/)
+[https://vibecodersensato.github.io/guia-dev/](https://vibecodersensato.github.io/guia-dev/)
 
 ---
 Desenvolvido por **Gustavo Guanabara** — *Construindo a próxima geração Dev*.
