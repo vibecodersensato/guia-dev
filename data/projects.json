@@ -71,9 +71,20 @@
       "buttonLabel": "Voltar no Tempo"
     },
     {
+      "id": "tamanho-real",
+      "title": "Tamanho Real",
+      "badge": "03 // HISTÓRIA & ESCALA",
+      "element3D": "images/tamanho-real-elemento.png",
+      "backgroundImage": "images/tamanho-real-background.png",
+      "backgroundColor": "#14212b",
+      "description": "Um jogo interativo para descobrir a escala real das máquinas que marcaram a história da tecnologia. Use a altura conhecida de um objeto como referência, deslize a fita métrica para dar seu palpite e compare o tamanho proporcional de clássicos históricos e gadgets modernos.",
+      "projectUrl": "https://vibecodersensato.github.io/tamanho-real/",
+      "buttonLabel": "Medir na Prática"
+    },
+    {
       "id": "torre-hanoi",
       "title": "Torre de Hanói",
-      "badge": "03 // RACIOCÍNIO & ALGORITMOS",
+      "badge": "04 // RACIOCÍNIO & ALGORITMOS",
       "element3D": "images/torre-hanoi-elemento.png",
       "backgroundImage": "images/torre-hanoi-background.png",
       "backgroundColor": "#23182b",
@@ -84,7 +95,7 @@
     {
       "id": "simulador-wifi",
       "title": "Simulador de Wi-Fi",
-      "badge": "04 // REDES & FÍSICA APLICADA",
+      "badge": "05 // REDES & FÍSICA APLICADA",
       "element3D": "images/simulador-wifi-elemento.png",
       "backgroundImage": "images/simulador-wifi-background.png",
       "backgroundColor": "#132338",
