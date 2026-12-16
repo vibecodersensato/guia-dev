@@ -42,6 +42,7 @@ test('todos os ativos visuais referenciados existem em app/images/ em formato We
     catalog.author?.logo,
     catalog.hero?.avatarImage,
     catalog.hero?.logoImage,
+    catalog.spotlight?.logoImage,
     catalog.closing?.logo
   ].filter(Boolean));
 
