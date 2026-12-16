@@ -49,9 +49,20 @@
   },
   "projects": [
     {
+      "id": "gta-2d",
+      "title": "GTA: Missão Vibe Coding",
+      "badge": "01 // MUNDO ABERTO & AÇÃO RETRÔ",
+      "element3D": "images/gta-2d-elemento.webp",
+      "backgroundImage": "images/gta-2d-background.webp",
+      "backgroundColor": "#1a1626",
+      "description": "Um jogo retrô de mundo aberto em visão superior construído com WebGL e JavaScript puro — o GTA (Guanabara Testando Agentes). Controle o motorista Guanabara cruzando a ilha para descobrir o segredo de uma caixa misteriosa, encarando entregas, GPUs, servidores, robôs e muito café.",
+      "projectUrl": "https://vibecodersensato.github.io/gta-2d/",
+      "buttonLabel": "Jogar GTA 2D"
+    },
+    {
       "id": "guanaboy",
       "title": "GuanaBoy",
-      "badge": "01 // ARCADE & PLATAFORMA",
+      "badge": "02 // ARCADE & PLATAFORMA",
       "element3D": "images/guanaboy-elemento.webp",
       "backgroundImage": "images/guanaboy-background.webp",
       "backgroundColor": "#182030",
@@ -62,7 +73,7 @@
     {
       "id": "horta-encantada",
       "title": "Horta Encantada",
-      "badge": "02 // SIMULAÇÃO & TEMPO REAL",
+      "badge": "03 // SIMULAÇÃO & TEMPO REAL",
       "element3D": "images/horta-encantada-elemento.webp",
       "backgroundImage": "images/horta-encantada-background.webp",
       "backgroundColor": "#13261d",
@@ -73,7 +84,7 @@
     {
       "id": "timeline",
       "title": "Timeline Tech",
-      "badge": "03 // ACONTECIMENTOS HISTÓRICOS",
+      "badge": "04 // ACONTECIMENTOS HISTÓRICOS",
       "element3D": "images/timeline-elemento.webp",
       "backgroundImage": "images/timeline-background.webp",
       "backgroundColor": "#23182b",
@@ -84,7 +95,7 @@
     {
       "id": "tamanho-real",
       "title": "Tamanho Real",
-      "badge": "04 // HISTÓRIA & ESCALA",
+      "badge": "05 // HISTÓRIA & ESCALA",
       "element3D": "images/tamanho-real-elemento.webp",
       "backgroundImage": "images/tamanho-real-background.webp",
       "backgroundColor": "#14212b",
@@ -95,7 +106,7 @@
     {
       "id": "torre-hanoi",
       "title": "Torre de Hanói",
-      "badge": "05 // RACIOCÍNIO & ALGORITMOS",
+      "badge": "06 // RACIOCÍNIO & ALGORITMOS",
       "element3D": "images/torre-hanoi-elemento.webp",
       "backgroundImage": "images/torre-hanoi-background.webp",
       "backgroundColor": "#23182b",
@@ -106,7 +117,7 @@
     {
       "id": "palavra-secreta",
       "title": "Palavra Secreta",
-      "badge": "06 // LÓGICA & VOCABULÁRIO",
+      "badge": "07 // LÓGICA & VOCABULÁRIO",
       "element3D": "images/palavra-secreta-elemento.webp",
       "backgroundImage": "images/palavra-secreta-background.webp",
       "backgroundColor": "#122320",
@@ -117,7 +128,7 @@
     {
       "id": "simulador-wifi",
       "title": "Simulador de Wi-Fi",
-      "badge": "07 // REDES & FÍSICA APLICADA",
+      "badge": "08 // REDES & FÍSICA APLICADA",
       "element3D": "images/simulador-wifi-elemento.webp",
       "backgroundImage": "images/simulador-wifi-background.webp",
       "backgroundColor": "#132338",
@@ -128,7 +139,7 @@
     {
       "id": "quadro-vivo",
       "title": "Quadro Vivo",
-      "badge": "08 // PRODUTIVIDADE & KANBAN",
+      "badge": "09 // PRODUTIVIDADE & KANBAN",
       "element3D": "images/quadro-vivo-elemento.webp",
       "backgroundImage": "images/quadro-vivo-background.webp",
       "backgroundColor": "#131c2e",
