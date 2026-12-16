@@ -198,19 +198,30 @@ export class ParallaxController {
     for (let i = 0; i < this.totalSections; i++) {
       const element = this.sectionElements[i];
       if (!element) {
-        this.sectionMetrics[i] = { distanceRatio: 0, visibility: 0, inView: false, top: 0, height: 0 };
+        this.sectionMetrics[i] = { distanceRatio: 0, visibility: 0, bgAlpha: 0, inView: false, top: 0, height: 0 };
         continue;
       }
 
       const rect = element.getBoundingClientRect();
       const sectionCenter = rect.top + rect.height / 2;
       const distanceRatio = (sectionCenter - viewportCenter) / windowHeight;
-      const visibility = Math.min(Math.max(0, 1 - Math.abs(distanceRatio) * 1.1), 1);
+
+      // Curva de visibilidade dos cartões e elementos 3D
+      const visibility = Math.min(Math.max(0, 1 - Math.abs(distanceRatio) * 1.15), 1);
+
+      // Curva mais justa para backgrounds, proporcional à altura real da seção
+      // Evita vazamento do próximo fundo antes de a seção realmente entrar em foco
+      const effectiveSpan = Math.max(rect.height * 0.85, windowHeight * 0.65);
+      const rawBg = Math.min(Math.max(0, 1 - Math.abs(sectionCenter - viewportCenter) / effectiveSpan), 1);
+      // Smoothstep para transição suave e sincronizada com a cena ativa
+      const bgAlpha = rawBg * rawBg * (3 - 2 * rawBg);
+
       const inView = rect.bottom > -80 && rect.top < windowHeight + 80;
 
       this.sectionMetrics[i] = {
         distanceRatio,
         visibility,
+        bgAlpha,
         inView,
         top: rect.top,
         height: rect.height
