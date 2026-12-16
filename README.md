@@ -9,6 +9,16 @@ Vitrine pública e interativa que reúne os projetos práticos da iniciativa *Gu
 - **Professores e mentores:** encontram uma referência centralizada e confiável de projetos reais para indicar a seus alunos.
 - **Mantenedor do acervo:** atualiza e amplia o catálogo de projetos com agilidade, sem precisar alterar a estrutura principal do site.
 
+## Tecnologias
+
+- HTML5 semântico
+- CSS3 (Custom Properties, Grid, Flexbox e layout responsivo)
+- JavaScript Vanilla (ES6 Modules nativos e Fetch API)
+- Canvas 2D API
+- JSON declarativo (`data/projects.json`)
+- Node.js Test Runner (`node --test`, zero dependências externas)
+- GitHub Pages (hospedagem estática)
+
 ## Estrutura do projeto
 
 ```text
@@ -22,6 +32,20 @@ Vitrine pública e interativa que reúne os projetos práticos da iniciativa *Gu
 ├── test.html           # Página de diagnóstico de integridade do catálogo e dos ativos visuais
 └── site.webmanifest    # Manifesto web e ícones do site
 ```
+
+## Como rodar
+
+### Pré-requisitos
+
+- Navegador web moderno (Chrome, Edge, Firefox ou Safari)
+- Python 3 (ou Node.js >= 20) para servir os arquivos via HTTP local e rodar testes automatizados
+
+### Comandos
+
+| Ação | Comando |
+|---|---|
+| Rodar em desenvolvimento | `python -m http.server 8000` (alternativa: `npx --yes serve .`) |
+| Rodar os testes | `node --test` |
 
 ## 🚀 Como Visualizar
 
