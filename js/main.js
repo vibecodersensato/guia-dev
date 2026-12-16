@@ -1,11 +1,17 @@
 /**
  * @file js/main.js
  * @description Ponto de entrada (Bootstrap) do Portfólio Parallax Imersivo.
- * Orquestra o carregamento de dados, pré-carregamento de ativos, inicialização gráfica e interface.
+ * Orquestra o carregamento progressivo de dados e ativos, inicialização gráfica e interface.
  * Zero external dependencies.
  */
 
-import { loadProjectData, preloadAllProjectImages } from './loader.js';
+import {
+  loadProjectData,
+  getEssentialImageUrls,
+  preloadImageList,
+  preloadRemainingImagesInBackground,
+  ensureProjectImagesLoaded
+} from './loader.js';
 import { ParallaxController } from './parallax.js';
 import { CanvasEngine } from './engine.js';
 import { UIManager } from './ui.js';
@@ -24,33 +30,35 @@ class App {
 
   async init() {
     try {
-      this.updatePreloader(10, 'Carregando catálogo...');
+      this.updatePreloader(15, 'Carregando catálogo...');
 
       // 1. Carregar catálogo de dados declarativo
       const projectData = await loadProjectData('data/projects.json');
-      this.updatePreloader(25, 'Carregando imagens e cenários...');
+      this.updatePreloader(30, 'Preparando capa e primeiro projeto...');
 
-      // 2. Pré-carregar todas as imagens dos projetos, Hero e Closing com feedback visual
-      const additionalImages = [
-        projectData.hero?.avatarImage || projectData.author?.avatar || 'images/guanabara-gafanhoto.png',
-        projectData.hero?.logoImage || projectData.author?.logo || 'images/logo-gafanhoto.png',
-        projectData.closing?.logo || projectData.author?.logo || 'images/logo-gafanhoto.png'
-      ].filter(Boolean);
-      const imageMap = await preloadAllProjectImages(projectData.projects, (pct, loaded, total) => {
-        const visualPct = 25 + Math.round((pct / 100) * 65); // Mapeia de 25% a 90%
-        this.updatePreloader(visualPct, `Carregando ativos (${loaded}/${total})...`);
-      }, additionalImages);
+      // 2. Carregamento progressivo: pré-carrega apenas os ativos essenciais para abertura imediata
+      const imageMap = new Map();
+      const essentialUrls = getEssentialImageUrls(projectData);
+      await preloadImageList(essentialUrls, imageMap, (pct, loaded, total) => {
+        const visualPct = 30 + Math.round((pct / 100) * 60);
+        this.updatePreloader(visualPct, `Carregando ativos iniciais (${loaded}/${total})...`);
+      });
 
       this.updatePreloader(95, 'Inicializando motor 2D...');
 
       // 3. Inicializar o controlador de física e paralaxe LERP
       this.parallax = new ParallaxController({
-        lerpFactor: 0.075,
-        mouseLerpFactor: 0.05
+        lerpFactor: 0.085,
+        mouseLerpFactor: 0.055
       });
 
       // 4. Inicializar gerenciador de interface e renderizar seções
-      this.ui = new UIManager(this.parallax, projectData);
+      this.ui = new UIManager(this.parallax, projectData, {
+        onRequestProjectAssets: (projectIndex) => {
+          const project = projectData.projects[projectIndex];
+          ensureProjectImagesLoaded(project, imageMap);
+        }
+      });
       this.ui.initDOM();
 
       // 5. Inicializar motor gráfico Canvas 2D
@@ -59,14 +67,15 @@ class App {
         this.ui.update(time);
       };
 
-      // 6. Concluir preloader e iniciar loop
+      // 6. Concluir preloader, iniciar loop e carregar o restante dos projetos em segundo plano
       this.updatePreloader(100, 'Tudo pronto!');
 
       setTimeout(() => {
         this.hidePreloader();
         this.engine.start();
-        console.log('[App] Portfólio Parallax inicializado com sucesso.');
-      }, 350);
+        preloadRemainingImagesInBackground(projectData.projects, imageMap, essentialUrls);
+        console.log('[App] Portfólio Parallax inicializado com carregamento progressivo.');
+      }, 220);
 
     } catch (error) {
       console.error('[App] Erro crítico na inicialização:', error);

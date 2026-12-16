@@ -6,18 +6,32 @@
  */
 
 export class UIManager {
-  constructor(parallaxController, projectData) {
+  constructor(parallaxController, projectData, options = {}) {
     this.parallax = parallaxController;
     this.projectData = projectData;
+    this.onRequestProjectAssets = typeof options.onRequestProjectAssets === 'function'
+      ? options.onRequestProjectAssets
+      : null;
 
     this.progressBar = document.getElementById('scroll-progress');
     this.navDotsContainer = document.getElementById('nav-dots');
     this.scenesContainer = document.getElementById('scenes-container');
     this.projectsContainer = document.getElementById('projects-container');
 
+    this.mobileNav = document.getElementById('mobile-nav');
+    this.mobileNavPill = document.getElementById('mobile-nav-pill');
+    this.mobileNavDrawer = document.getElementById('mobile-nav-drawer');
+    this.mobileNavList = document.getElementById('mobile-nav-list');
+    this.mobileNavClose = document.getElementById('mobile-nav-close');
+    this.mobileNavIndexEl = document.getElementById('mobile-nav-index');
+    this.mobileNavLabelEl = document.getElementById('mobile-nav-label');
+
     this.dotElements = [];
-    this.cardElements = [];
+    this.mobileNavButtons = [];
+    this.sectionsMeta = [];
+    this.sectionCards = [];
     this.activeSectionIndex = 0;
+    this.isMobileDrawerOpen = false;
   }
 
   /**
@@ -33,8 +47,10 @@ export class UIManager {
     const allScenes = document.querySelectorAll('.scene');
     this.parallax.registerSections(allScenes);
 
-    // Mapeia os cards para efeitos de transição
-    this.cardElements = document.querySelectorAll('.project-card, .hero-content, .closing-container');
+    // Cacheia os cartões de cada seção uma única vez (zero querySelector no loop)
+    this.sectionCards = Array.from(allScenes).map((section) =>
+      section.querySelector('.project-card, .hero-content, .closing-container')
+    );
 
     // Mapeia os elementos do palco visual do Hero para o parallax multicamadas
     this.heroLogoLayer = document.getElementById('hero-logo-layer');
@@ -44,22 +60,22 @@ export class UIManager {
     this.heroContent = document.querySelector('.hero-content');
     this.heroVisual = document.getElementById('hero-visual-stage') || document.querySelector('.hero-visual');
 
-    // Posiciona as imagens dentro do painel no mobile (logo abaixo do autor) ou ao lado no desktop
+    // Posiciona as imagens dentro do painel apenas no mobile (<= 768px); tablets e desktop mantêm duas colunas
     this.adjustHeroLayout = this.adjustHeroLayout.bind(this);
     this.adjustHeroLayout();
-    window.addEventListener('resize', this.adjustHeroLayout);
+    window.addEventListener('resize', this.adjustHeroLayout, { passive: true });
   }
 
   /**
    * Adapta o posicionamento do visual do Hero:
-   * Em telas compactas e intermediárias (<= 1024px), fica DENTRO do painel de conteúdo logo abaixo de "Criado por Gustavo Guanabara".
-   * Em telas widescreen (> 1024px), fica como coluna adjacente ao lado do painel de conteúdo.
+   * Em smartphones (<= 768px), fica dentro do painel de conteúdo logo abaixo da tag de autoria.
+   * Em tablets e desktop (> 768px), permanece como coluna adjacente ao lado do painel editorial.
    */
   adjustHeroLayout() {
     if (!this.heroVisual || !this.heroContent || !this.heroContainer) return;
-    const isSingleColumn = window.innerWidth <= 1024;
+    const isCompactMobile = window.innerWidth <= 768;
 
-    if (isSingleColumn) {
+    if (isCompactMobile) {
       if (this.heroVisual.parentElement !== this.heroContent) {
         this.heroContent.appendChild(this.heroVisual);
       }
@@ -196,8 +212,8 @@ export class UIManager {
     const heroData = this.projectData.hero || {};
     const author = this.projectData.author || {};
 
-    const logoSrc = heroData.logoImage || author.logo || 'images/logo-gafanhoto.png';
-    const avatarSrc = heroData.avatarImage || author.avatar || 'images/guanabara-gafanhoto.png';
+    const logoSrc = heroData.logoImage || author.logo || 'images/logo-gafanhoto.webp';
+    const avatarSrc = heroData.avatarImage || author.avatar || 'images/guanabara-gafanhoto.webp';
 
     const logoImg = document.querySelector('.hero-logo-img');
     if (logoImg) {
@@ -227,10 +243,29 @@ export class UIManager {
       section.id = `scene-${proj.id}`;
       section.dataset.index = (index + 1).toString();
 
+      const stage = document.createElement('div');
+      stage.className = 'project-stage';
+
       // Card semântico do projeto
       const card = document.createElement('div');
       card.className = 'project-card';
       card.dataset.projectIndex = index.toString();
+
+      // Elemento 3D integrado no fluxo do cartão para visualização mobile (<= 768px)
+      if (proj.element3D) {
+        const mobileStage = document.createElement('div');
+        mobileStage.className = 'project-mobile-stage';
+
+        const mobileImg = document.createElement('img');
+        mobileImg.src = proj.element3D;
+        mobileImg.alt = `Ilustração do projeto ${proj.title}`;
+        mobileImg.className = 'project-mobile-visual';
+        mobileImg.loading = index === 0 ? 'eager' : 'lazy';
+        mobileImg.decoding = 'async';
+
+        mobileStage.appendChild(mobileImg);
+        card.appendChild(mobileStage);
+      }
 
       const badge = document.createElement('span');
       badge.className = 'project-badge';
@@ -268,7 +303,8 @@ export class UIManager {
       card.appendChild(desc);
       card.appendChild(actions);
 
-      section.appendChild(card);
+      stage.appendChild(card);
+      section.appendChild(stage);
       this.projectsContainer.appendChild(section);
     });
   }
@@ -293,7 +329,7 @@ export class UIManager {
     container.className = 'closing-container';
 
     // 1. Emblema solto com a logo (se configurada e não desativada explicitamente)
-    const logoSrc = closingData.logo !== undefined ? closingData.logo : (author.logo || 'images/logo-gafanhoto.png');
+    const logoSrc = closingData.logo !== undefined ? closingData.logo : (author.logo || 'images/logo-gafanhoto.webp');
     if (logoSrc) {
       const emblemWrapper = document.createElement('div');
       emblemWrapper.className = 'closing-brand-emblem';
@@ -382,44 +418,175 @@ export class UIManager {
   }
 
   /**
-   * Constrói os indicadores de navegação lateral (dots).
+   * Constrói a trilha lateral de navegação (desktop) e a pílula + lista rápida (mobile/tablet).
    */
   renderNavDots() {
-    if (!this.navDotsContainer) return;
-    this.navDotsContainer.innerHTML = '';
+    if (this.navDotsContainer) {
+      this.navDotsContainer.innerHTML = '';
+    }
+    if (this.mobileNavList) {
+      this.mobileNavList.innerHTML = '';
+    }
     this.dotElements = [];
+    this.mobileNavButtons = [];
 
     const heroLabel = this.projectData.hero?.navLabel || 'Início';
     const closingLabel = this.projectData.closing?.navLabel || 'Contatos';
+    const totalProjects = this.projectData.projects.length;
+    const pad2 = (n) => String(n).padStart(2, '0');
 
-    const sectionsData = [
-      { name: heroLabel, index: 0 },
-      ...this.projectData.projects.map((p, idx) => ({ name: p.title, index: idx + 1 })),
-      { name: closingLabel, index: this.projectData.projects.length + 1 }
+    this.sectionsMeta = [
+      { name: heroLabel, code: 'IN', pillIndex: 'Início', index: 0 },
+      ...this.projectData.projects.map((p, idx) => ({
+        name: p.title,
+        code: pad2(idx + 1),
+        pillIndex: `${pad2(idx + 1)}/${pad2(totalProjects)}`,
+        index: idx + 1
+      })),
+      { name: closingLabel, code: 'CT', pillIndex: 'Fim', index: totalProjects + 1 }
     ];
 
-    sectionsData.forEach((sec) => {
-      const button = document.createElement('button');
-      button.className = 'nav-dot';
-      button.dataset.index = sec.index.toString();
-      button.setAttribute('aria-label', `Navegar para seção ${sec.name}`);
+    const navigateTo = (sectionIndex) => {
+      if (this.onRequestProjectAssets && sectionIndex >= 1 && sectionIndex <= totalProjects) {
+        this.onRequestProjectAssets(sectionIndex - 1);
+      }
+      this.closeMobileDrawer(false);
+      this.parallax.scrollToSection(sectionIndex);
+    };
 
-      const tooltip = document.createElement('span');
-      tooltip.className = 'nav-dot-tooltip';
-      tooltip.textContent = sec.name;
+    this.sectionsMeta.forEach((sec) => {
+      // 1. Item da trilha lateral (Desktop > 1100px)
+      if (this.navDotsContainer) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'nav-dot';
+        button.dataset.index = sec.index.toString();
+        button.setAttribute('aria-label', `Navegar para ${sec.name}`);
 
-      button.appendChild(tooltip);
+        const label = document.createElement('span');
+        label.className = 'nav-dot-label';
+        label.textContent = sec.name;
 
-      button.addEventListener('click', () => {
-        this.parallax.scrollToSection(sec.index);
-      });
+        const code = document.createElement('span');
+        code.className = 'nav-dot-code';
+        code.textContent = sec.code;
 
-      this.navDotsContainer.appendChild(button);
-      this.dotElements.push(button);
+        const marker = document.createElement('span');
+        marker.className = 'nav-dot-marker';
+        marker.setAttribute('aria-hidden', 'true');
+
+        button.appendChild(label);
+        button.appendChild(code);
+        button.appendChild(marker);
+
+        button.addEventListener('click', () => navigateTo(sec.index));
+
+        this.navDotsContainer.appendChild(button);
+        this.dotElements.push(button);
+      }
+
+      // 2. Item da lista rápida (Mobile e Tablet <= 1100px)
+      if (this.mobileNavList) {
+        const li = document.createElement('li');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mobile-nav-item-btn';
+        btn.dataset.index = sec.index.toString();
+
+        const codeSpan = document.createElement('span');
+        codeSpan.className = 'mobile-nav-item-code';
+        codeSpan.textContent = sec.code;
+
+        const nameSpan = document.createElement('span');
+        nameSpan.textContent = sec.name;
+
+        btn.appendChild(codeSpan);
+        btn.appendChild(nameSpan);
+        btn.addEventListener('click', () => navigateTo(sec.index));
+
+        li.appendChild(btn);
+        this.mobileNavList.appendChild(li);
+        this.mobileNavButtons.push(btn);
+      }
     });
 
-    if (this.dotElements.length > 0) {
-      this.dotElements[0].classList.add('is-active');
+    this.bindMobileNavEvents();
+    this.syncActiveNavState(0);
+  }
+
+  bindMobileNavEvents() {
+    if (this._mobileNavBound) return;
+    this._mobileNavBound = true;
+
+    if (this.mobileNavPill) {
+      this.mobileNavPill.addEventListener('click', () => {
+        if (this.isMobileDrawerOpen) {
+          this.closeMobileDrawer(true);
+        } else {
+          this.openMobileDrawer();
+        }
+      });
+    }
+
+    if (this.mobileNavClose) {
+      this.mobileNavClose.addEventListener('click', () => this.closeMobileDrawer(true));
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && this.isMobileDrawerOpen) {
+        this.closeMobileDrawer(true);
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (this.isMobileDrawerOpen && this.mobileNav && !this.mobileNav.contains(e.target)) {
+        this.closeMobileDrawer(false);
+      }
+    });
+  }
+
+  openMobileDrawer() {
+    if (!this.mobileNavDrawer || !this.mobileNavPill) return;
+    this.isMobileDrawerOpen = true;
+    this.mobileNavDrawer.hidden = false;
+    this.mobileNavPill.setAttribute('aria-expanded', 'true');
+  }
+
+  closeMobileDrawer(returnFocus = false) {
+    if (!this.mobileNavDrawer || !this.mobileNavPill) return;
+    this.isMobileDrawerOpen = false;
+    this.mobileNavDrawer.hidden = true;
+    this.mobileNavPill.setAttribute('aria-expanded', 'false');
+    if (returnFocus) {
+      this.mobileNavPill.focus();
+    }
+  }
+
+  syncActiveNavState(activeIndex) {
+    this.dotElements.forEach((dot, idx) => {
+      const isCurrent = idx === activeIndex;
+      dot.classList.toggle('is-active', isCurrent);
+      if (isCurrent) {
+        dot.setAttribute('aria-current', 'location');
+      } else {
+        dot.removeAttribute('aria-current');
+      }
+    });
+
+    this.mobileNavButtons.forEach((btn, idx) => {
+      const isCurrent = idx === activeIndex;
+      btn.classList.toggle('is-active', isCurrent);
+      if (isCurrent) {
+        btn.setAttribute('aria-current', 'location');
+      } else {
+        btn.removeAttribute('aria-current');
+      }
+    });
+
+    const meta = this.sectionsMeta[activeIndex];
+    if (meta) {
+      if (this.mobileNavIndexEl) this.mobileNavIndexEl.textContent = meta.pillIndex;
+      if (this.mobileNavLabelEl) this.mobileNavLabelEl.textContent = meta.name;
     }
   }
 
@@ -448,43 +615,57 @@ export class UIManager {
 
     if (closestIndex !== this.activeSectionIndex) {
       this.activeSectionIndex = closestIndex;
-      this.dotElements.forEach((dot, idx) => {
-        if (idx === closestIndex) {
-          dot.classList.add('is-active');
-        } else {
-          dot.classList.remove('is-active');
-        }
-      });
+      this.syncActiveNavState(closestIndex);
+      if (this.onRequestProjectAssets && closestIndex >= 1 && closestIndex <= this.projectData.projects.length) {
+        this.onRequestProjectAssets(closestIndex - 1);
+      }
     }
 
-    // 3. Suavização de visibilidade e transform dos cards HTML
-    const isSingleColumn = window.innerWidth <= 1024;
-    this.parallax.sectionElements.forEach((section, idx) => {
-      const card = section.querySelector('.project-card, .hero-content, .closing-container');
-      if (!card) return;
+    // 3. Suavização de visibilidade e transform dos cards HTML (usando cache de cards e métricas)
+    const isCompactMobile = window.innerWidth <= 768;
+    const reduced = this.parallax.prefersReducedMotion;
+    for (let idx = 0; idx < this.sectionCards.length; idx++) {
+      const card = this.sectionCards[idx];
+      if (!card) continue;
+
+      if (reduced || isCompactMobile) {
+        card.style.opacity = '1';
+        card.style.transform = 'none';
+        continue;
+      }
 
       const metrics = this.parallax.getSectionMetrics(idx);
       if (metrics.inView) {
         let opacity;
         if (idx === 0) {
-          // O painel Hero permanece 100% visível e sólido durante a visualização inicial
-          // Só inicia o fade out após o usuário rolar além de 15% da altura da viewport
           const heroScrollOffset = Math.max(0, this.parallax.currentScroll - (window.innerHeight * 0.15));
           const heroExitProgress = Math.min(Math.max(heroScrollOffset / (window.innerHeight * 0.75), 0), 1);
           opacity = Math.max(0, 1 - heroExitProgress * 1.2);
         } else {
-          opacity = Math.min(Math.max((metrics.visibility - 0.1) / 0.9, 0), 1);
+          opacity = Math.min(Math.max((metrics.visibility - 0.08) / 0.92, 0), 1);
         }
-        const translateY = metrics.distanceRatio * (isSingleColumn ? 14 : 35);
+        const translateY = metrics.distanceRatio * 28;
         card.style.opacity = opacity.toFixed(3);
         card.style.transform = `translateY(${translateY.toFixed(1)}px)`;
       } else {
         card.style.opacity = '0';
       }
-    });
+    }
 
     // 4. Parallax multicamada do Hero (Guanabara em primeiro plano + Logo Gafanhoto atrás dele)
     if (this.heroLogoLayer || this.heroAvatarLayer) {
+      if (reduced || isCompactMobile) {
+        if (this.heroLogoLayer) {
+          this.heroLogoLayer.style.transform = 'translate3d(-50%, -50%, 0)';
+          this.heroLogoLayer.style.opacity = '0.95';
+        }
+        if (this.heroAvatarLayer) {
+          this.heroAvatarLayer.style.transform = 'none';
+          this.heroAvatarLayer.style.opacity = '1';
+        }
+        return;
+      }
+
       const heroMetrics = this.parallax.getSectionMetrics(0);
 
       if (heroMetrics.inView) {
@@ -494,34 +675,31 @@ export class UIManager {
         const heroExitProgress = Math.min(Math.max(heroScrollOffset / (window.innerHeight * 0.75), 0), 1);
         const heroLayerAlpha = Math.max(0, 1 - heroExitProgress * 1.2);
 
-        // Camada Traseira: Logo Gafanhoto (Movimento Parallax de fundo com profundidade Z acentuada)
         if (this.heroLogoLayer) {
-          const logoParallaxY = heroMetrics.distanceRatio * (isSingleColumn ? 65 : 140);
-          const logoMouseX = mouseX * (isSingleColumn ? -10 : -18);
-          const logoMouseY = mouseY * (isSingleColumn ? -7 : -12);
-          const logoRot = (heroMetrics.distanceRatio * (isSingleColumn ? 3 : 6)) + (mouseX * -2);
-          const logoScale = 1 + Math.sin(time * 0.0018) * 0.02;
+          const logoParallaxY = heroMetrics.distanceRatio * 120;
+          const logoMouseX = mouseX * -16;
+          const logoMouseY = mouseY * -10;
+          const logoRot = (heroMetrics.distanceRatio * 5) + (mouseX * -1.8);
+          const logoScale = 1 + Math.sin(time * 0.0018) * 0.018;
 
           this.heroLogoLayer.style.transform = `translate3d(calc(-50% + ${logoMouseX.toFixed(1)}px), calc(-50% + ${(logoParallaxY + logoMouseY).toFixed(1)}px), 0) rotate(${logoRot.toFixed(2)}deg) scale(${logoScale.toFixed(3)})`;
           this.heroLogoLayer.style.opacity = heroLayerAlpha.toFixed(3);
         }
 
-        // Camada Frontal: Foto Gustavo Guanabara (Movimento Parallax mais sutil + levitação senoidal)
         if (this.heroAvatarLayer) {
-          const avatarParallaxY = heroMetrics.distanceRatio * (isSingleColumn ? 30 : 60);
-          const levitation = Math.sin(time * 0.0022) * (isSingleColumn ? 5 : 9);
-          const avatarMouseX = mouseX * (isSingleColumn ? 8 : 16);
-          const avatarMouseY = mouseY * (isSingleColumn ? 6 : 12);
+          const avatarParallaxY = heroMetrics.distanceRatio * 52;
+          const levitation = Math.sin(time * 0.0022) * 8;
+          const avatarMouseX = mouseX * 14;
+          const avatarMouseY = mouseY * 10;
 
           this.heroAvatarLayer.style.transform = `translate3d(${avatarMouseX.toFixed(1)}px, ${(avatarParallaxY + levitation + avatarMouseY).toFixed(1)}px, 0)`;
           this.heroAvatarLayer.style.opacity = heroLayerAlpha.toFixed(3);
         }
 
-        // Aura de Brilho / Glow atmosférico
         if (this.heroGlowAura) {
-          const glowPulse = 0.65 + Math.sin(time * 0.002) * 0.2;
-          const glowParallaxY = heroMetrics.distanceRatio * (isSingleColumn ? 45 : 90);
-          this.heroGlowAura.style.transform = `translate3d(${(mouseX * (isSingleColumn ? -4 : -8)).toFixed(1)}px, ${(glowParallaxY + mouseY * (isSingleColumn ? -3 : -6)).toFixed(1)}px, 0) scale(${glowPulse.toFixed(2)})`;
+          const glowPulse = 0.65 + Math.sin(time * 0.002) * 0.18;
+          const glowParallaxY = heroMetrics.distanceRatio * 80;
+          this.heroGlowAura.style.transform = `translate3d(${(mouseX * -7).toFixed(1)}px, ${(glowParallaxY + mouseY * -5).toFixed(1)}px, 0) scale(${glowPulse.toFixed(2)})`;
           this.heroGlowAura.style.opacity = Math.max(0, (heroLayerAlpha * glowPulse)).toFixed(3);
         }
       } else {

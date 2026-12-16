@@ -1,13 +1,14 @@
 /**
  * @file js/parallax.js
- * @description Motor matemático de física LERP, cálculos de projeção e gerenciamento de coordenadas de rolagem.
+ * @description Motor matemático de física LERP, cálculos de projeção em lote (zero layout thrashing)
+ * e gerenciamento de coordenadas de rolagem com suporte a prefers-reduced-motion.
  * Zero external dependencies.
  */
 
 export class ParallaxController {
   constructor(options = {}) {
-    this.lerpFactor = options.lerpFactor || 0.075;
-    this.mouseLerpFactor = options.mouseLerpFactor || 0.05;
+    this.lerpFactor = options.lerpFactor || 0.085;
+    this.mouseLerpFactor = options.mouseLerpFactor || 0.055;
 
     // Estado do scroll
     this.targetScroll = window.scrollY || 0;
@@ -21,13 +22,21 @@ export class ParallaxController {
     this.currentMouseX = 0;
     this.currentMouseY = 0;
 
-    // Estado de toque e respiração autônoma 2.5D para mobile
+    // Estado de toque e preferência de movimento reduzido
     this.isTouchActive = false;
-    this.hasTouch = typeof window !== 'undefined' && ('ontouchstart' in window || (navigator.maxTouchPoints && navigator.maxTouchPoints > 0));
+    this.hasTouch = typeof window !== 'undefined' && (
+      'ontouchstart' in window || (navigator.maxTouchPoints && navigator.maxTouchPoints > 0)
+    );
     this.lastInteractionTime = performance.now();
 
-    // Cache de seções
+    this._motionQuery = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)')
+      : null;
+    this.prefersReducedMotion = Boolean(this._motionQuery && this._motionQuery.matches);
+
+    // Cache de seções e métricas calculadas uma vez por frame
     this.sectionElements = [];
+    this.sectionMetrics = [];
     this.totalSections = 0;
 
     this._onScroll = this._onScroll.bind(this);
@@ -36,6 +45,7 @@ export class ParallaxController {
     this._onTouchMove = this._onTouchMove.bind(this);
     this._onTouchEnd = this._onTouchEnd.bind(this);
     this._onResize = this._onResize.bind(this);
+    this._onMotionChange = this._onMotionChange.bind(this);
 
     this.initListeners();
     this.updateDimensions();
@@ -52,6 +62,9 @@ export class ParallaxController {
     if (window.visualViewport) {
       window.visualViewport.addEventListener('resize', this._onResize, { passive: true });
     }
+    if (this._motionQuery && typeof this._motionQuery.addEventListener === 'function') {
+      this._motionQuery.addEventListener('change', this._onMotionChange);
+    }
   }
 
   destroy() {
@@ -65,6 +78,19 @@ export class ParallaxController {
     if (window.visualViewport) {
       window.visualViewport.removeEventListener('resize', this._onResize);
     }
+    if (this._motionQuery && typeof this._motionQuery.removeEventListener === 'function') {
+      this._motionQuery.removeEventListener('change', this._onMotionChange);
+    }
+  }
+
+  _onMotionChange(event) {
+    this.prefersReducedMotion = Boolean(event.matches);
+    if (this.prefersReducedMotion) {
+      this.currentMouseX = 0;
+      this.currentMouseY = 0;
+      this.targetMouseX = 0;
+      this.targetMouseY = 0;
+    }
   }
 
   _onScroll() {
@@ -72,8 +98,9 @@ export class ParallaxController {
   }
 
   _onMouseMove(event) {
-    const halfWidth = window.innerWidth / 2;
-    const halfHeight = window.innerHeight / 2;
+    if (this.prefersReducedMotion) return;
+    const halfWidth = window.innerWidth / 2 || 1;
+    const halfHeight = window.innerHeight / 2 || 1;
     this.targetMouseX = (event.clientX - halfWidth) / halfWidth;
     this.targetMouseY = (event.clientY - halfHeight) / halfHeight;
   }
@@ -81,14 +108,14 @@ export class ParallaxController {
   _onTouchStart(event) {
     this.isTouchActive = true;
     this.lastInteractionTime = performance.now();
-    if (event.touches && event.touches[0]) {
+    if (!this.prefersReducedMotion && event.touches && event.touches[0]) {
       this._updateTouchCoords(event.touches[0]);
     }
   }
 
   _onTouchMove(event) {
     this.lastInteractionTime = performance.now();
-    if (event.touches && event.touches[0]) {
+    if (!this.prefersReducedMotion && event.touches && event.touches[0]) {
       this._updateTouchCoords(event.touches[0]);
     }
   }
@@ -99,8 +126,8 @@ export class ParallaxController {
   }
 
   _updateTouchCoords(touch) {
-    const halfWidth = window.innerWidth / 2;
-    const halfHeight = window.innerHeight / 2;
+    const halfWidth = window.innerWidth / 2 || 1;
+    const halfHeight = window.innerHeight / 2 || 1;
     this.targetMouseX = (touch.clientX - halfWidth) / halfWidth;
     this.targetMouseY = (touch.clientY - halfHeight) / halfHeight;
   }
@@ -112,7 +139,9 @@ export class ParallaxController {
   registerSections(elements) {
     this.sectionElements = Array.from(elements);
     this.totalSections = this.sectionElements.length;
+    this.sectionMetrics = new Array(this.totalSections);
     this.updateDimensions();
+    this.computeAllSectionMetrics();
   }
 
   updateDimensions() {
@@ -131,70 +160,101 @@ export class ParallaxController {
    * @param {number} [time] - Timestamp de alta precisão
    */
   update(time = performance.now()) {
-    // Interpolação LERP do scroll
+    if (this.prefersReducedMotion) {
+      this.currentScroll = this.targetScroll;
+      this.globalProgress = Math.min(Math.max(this.currentScroll / this.maxScroll, 0), 1);
+      this.currentMouseX = 0;
+      this.currentMouseY = 0;
+      return;
+    }
+
     const scrollDelta = this.targetScroll - this.currentScroll;
     this.currentScroll += scrollDelta * this.lerpFactor;
 
-    if (Math.abs(scrollDelta) < 0.01) {
+    if (Math.abs(scrollDelta) < 0.05) {
       this.currentScroll = this.targetScroll;
     }
 
-    // Progresso global normalizado (0.0 no topo a 1.0 no final)
     this.globalProgress = Math.min(Math.max(this.currentScroll / this.maxScroll, 0), 1);
 
-    // Respiração 2.5D autônoma para dispositivos móveis ou quando inativo
-    if (!this.isTouchActive && this.hasTouch) {
-      const idleTiltX = Math.sin(time * 0.0012) * 0.35;
-      const idleTiltY = Math.cos(time * 0.0016) * 0.25;
-      this.targetMouseX = idleTiltX;
-      this.targetMouseY = idleTiltY;
+    // Respiração 2.5D sutil para dispositivos móveis quando inativos (desligada em telas muito compactas)
+    if (!this.isTouchActive && this.hasTouch && window.innerWidth > 768) {
+      this.targetMouseX = Math.sin(time * 0.001) * 0.22;
+      this.targetMouseY = Math.cos(time * 0.0013) * 0.16;
     }
 
-    // Interpolação LERP do mouse/tilt para efeito 2.5D
     this.currentMouseX += (this.targetMouseX - this.currentMouseX) * this.mouseLerpFactor;
     this.currentMouseY += (this.targetMouseY - this.currentMouseY) * this.mouseLerpFactor;
   }
 
   /**
-   * Calcula a métrica espacial de uma seção em relação à viewport atual.
-   * @param {number} index - Índice da seção.
-   * @returns {{ distanceRatio: number, visibility: number, inView: boolean }}
+   * Calcula as métricas espaciais de todas as seções em um único passo de leitura de layout
+   * por frame, eliminando layout thrashing entre CanvasEngine e UIManager.
    */
-  getSectionMetrics(index) {
-    if (!this.sectionElements[index]) {
-      return { distanceRatio: 0, visibility: 0, inView: false };
-    }
-
-    const element = this.sectionElements[index];
-    const rect = element.getBoundingClientRect();
-    const windowHeight = window.innerHeight;
-
-    // Distância do centro da seção em relação ao centro da janela
-    // -1 quando a seção acabou de sair pelo topo, 0 no centro exato, +1 quando está prestes a entrar pela base
-    const sectionCenter = rect.top + rect.height / 2;
+  computeAllSectionMetrics() {
+    const windowHeight = window.innerHeight || 1;
     const viewportCenter = windowHeight / 2;
-    const distanceRatio = (sectionCenter - viewportCenter) / windowHeight;
 
-    // Fator de visibilidade de 0 a 1 (1 quando centralizado, 0 quando fora)
-    const visibility = Math.max(0, 1 - Math.abs(distanceRatio) * 1.15);
-    const inView = rect.bottom > 0 && rect.top < windowHeight;
+    for (let i = 0; i < this.totalSections; i++) {
+      const element = this.sectionElements[i];
+      if (!element) {
+        this.sectionMetrics[i] = { distanceRatio: 0, visibility: 0, bgAlpha: 0, inView: false, top: 0, height: 0 };
+        continue;
+      }
 
-    return {
-      distanceRatio,
-      visibility: Math.min(visibility, 1),
-      inView,
-      top: rect.top,
-      height: rect.height
-    };
+      const rect = element.getBoundingClientRect();
+      const sectionCenter = rect.top + rect.height / 2;
+      const distanceRatio = (sectionCenter - viewportCenter) / windowHeight;
+
+      // Curva de visibilidade dos cartões e elementos 3D
+      const visibility = Math.min(Math.max(0, 1 - Math.abs(distanceRatio) * 1.15), 1);
+
+      // Curva mais justa para backgrounds, proporcional à altura real da seção
+      // Evita vazamento do próximo fundo antes de a seção realmente entrar em foco
+      const effectiveSpan = Math.max(rect.height * 0.85, windowHeight * 0.65);
+      const rawBg = Math.min(Math.max(0, 1 - Math.abs(sectionCenter - viewportCenter) / effectiveSpan), 1);
+      // Smoothstep para transição suave e sincronizada com a cena ativa
+      const bgAlpha = rawBg * rawBg * (3 - 2 * rawBg);
+
+      const inView = rect.bottom > -80 && rect.top < windowHeight + 80;
+
+      this.sectionMetrics[i] = {
+        distanceRatio,
+        visibility,
+        bgAlpha,
+        inView,
+        top: rect.top,
+        height: rect.height
+      };
+    }
   }
 
   /**
-   * Rola suavemente até a seção desejada.
+   * Retorna a métrica espacial cacheada da seção no frame atual.
+   * @param {number} index - Índice da seção.
+   * @returns {{ distanceRatio: number, visibility: number, inView: boolean, top: number, height: number }}
+   */
+  getSectionMetrics(index) {
+    if (this.sectionMetrics[index]) {
+      return this.sectionMetrics[index];
+    }
+    if (!this.sectionElements[index]) {
+      return { distanceRatio: 0, visibility: 0, inView: false, top: 0, height: 0 };
+    }
+    this.computeAllSectionMetrics();
+    return this.sectionMetrics[index] || { distanceRatio: 0, visibility: 0, inView: false, top: 0, height: 0 };
+  }
+
+  /**
+   * Rola suavemente (ou imediatamente com movimento reduzido) até a seção desejada.
    * @param {number} index - Índice da seção.
    */
   scrollToSection(index) {
     if (!this.sectionElements[index]) return;
     const targetElement = this.sectionElements[index];
-    targetElement.scrollIntoView({ behavior: 'smooth' });
+    targetElement.scrollIntoView({
+      behavior: this.prefersReducedMotion ? 'auto' : 'smooth',
+      block: 'start'
+    });
   }
 }
