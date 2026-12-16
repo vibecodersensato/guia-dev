@@ -287,8 +287,8 @@ export class CanvasEngine {
     const isTablet = w <= 1100;
     const reduced = this.parallax.prefersReducedMotion;
 
-    // Alinha o elemento 3D ao contraponto da grade central (até 1400px) em monitores amplos/ultrawide
-    const lateralOffset = isTablet ? Math.min(w * 0.23, 220) : Math.min(w * 0.22, 330);
+    // Alinha o elemento 3D próximo ao cartão na grade central (até 1200px) em monitores amplos/ultrawide
+    const lateralOffset = isTablet ? Math.min(w * 0.22, 210) : Math.min(w * 0.20, 280);
 
     for (let index = 0; index < projects.length; index++) {
       const proj = projects[index];
@@ -320,12 +320,18 @@ export class CanvasEngine {
         ? 0
         : (metrics.distanceRatio * (isTablet ? 0.05 : 0.07)) + (this.parallax.currentMouseX * 0.025);
 
-      const baseSize = isTablet
-        ? Math.min(w * 0.36, h * 0.48, 360)
-        : Math.min(w * 0.38, h * 0.60, 540);
+      // Normalização por área visual constante: mantém peso equilibrado entre elementos verticais e horizontais
       const aspect = elementImg.naturalWidth / elementImg.naturalHeight;
-      const drawWidth = baseSize * scaleFactor;
-      const drawHeight = (baseSize / aspect) * scaleFactor;
+      const targetSide = isTablet
+        ? Math.min(w * 0.34, h * 0.44, 340)
+        : Math.min(w * 0.35, h * 0.50, 460);
+      const rawW = targetSide * Math.sqrt(aspect);
+      const rawH = targetSide / Math.sqrt(aspect);
+      const maxW = isTablet ? Math.min(w * 0.44, 420) : Math.min(w * 0.42, 580);
+      const maxH = isTablet ? Math.min(h * 0.56, 440) : Math.min(h * 0.64, 580);
+      const fit = Math.min(1, maxW / rawW, maxH / rawH);
+      const drawWidth = rawW * fit * scaleFactor;
+      const drawHeight = rawH * fit * scaleFactor;
 
       ctx.translate(finalX, finalY);
       ctx.rotate(rotation);
