@@ -6,9 +6,12 @@
  */
 
 export class UIManager {
-  constructor(parallaxController, projectData) {
+  constructor(parallaxController, projectData, options = {}) {
     this.parallax = parallaxController;
     this.projectData = projectData;
+    this.onRequestProjectAssets = typeof options.onRequestProjectAssets === 'function'
+      ? options.onRequestProjectAssets
+      : null;
 
     this.progressBar = document.getElementById('scroll-progress');
     this.navDotsContainer = document.getElementById('nav-dots');
@@ -16,7 +19,7 @@ export class UIManager {
     this.projectsContainer = document.getElementById('projects-container');
 
     this.dotElements = [];
-    this.cardElements = [];
+    this.sectionCards = [];
     this.activeSectionIndex = 0;
   }
 
@@ -33,8 +36,10 @@ export class UIManager {
     const allScenes = document.querySelectorAll('.scene');
     this.parallax.registerSections(allScenes);
 
-    // Mapeia os cards para efeitos de transição
-    this.cardElements = document.querySelectorAll('.project-card, .hero-content, .closing-container');
+    // Cacheia os cartões de cada seção uma única vez (zero querySelector no loop)
+    this.sectionCards = Array.from(allScenes).map((section) =>
+      section.querySelector('.project-card, .hero-content, .closing-container')
+    );
 
     // Mapeia os elementos do palco visual do Hero para o parallax multicamadas
     this.heroLogoLayer = document.getElementById('hero-logo-layer');
@@ -44,22 +49,22 @@ export class UIManager {
     this.heroContent = document.querySelector('.hero-content');
     this.heroVisual = document.getElementById('hero-visual-stage') || document.querySelector('.hero-visual');
 
-    // Posiciona as imagens dentro do painel no mobile (logo abaixo do autor) ou ao lado no desktop
+    // Posiciona as imagens dentro do painel apenas no mobile (<= 768px); tablets e desktop mantêm duas colunas
     this.adjustHeroLayout = this.adjustHeroLayout.bind(this);
     this.adjustHeroLayout();
-    window.addEventListener('resize', this.adjustHeroLayout);
+    window.addEventListener('resize', this.adjustHeroLayout, { passive: true });
   }
 
   /**
    * Adapta o posicionamento do visual do Hero:
-   * Em telas compactas e intermediárias (<= 1024px), fica DENTRO do painel de conteúdo logo abaixo de "Criado por Gustavo Guanabara".
-   * Em telas widescreen (> 1024px), fica como coluna adjacente ao lado do painel de conteúdo.
+   * Em smartphones (<= 768px), fica dentro do painel de conteúdo logo abaixo da tag de autoria.
+   * Em tablets e desktop (> 768px), permanece como coluna adjacente ao lado do painel editorial.
    */
   adjustHeroLayout() {
     if (!this.heroVisual || !this.heroContent || !this.heroContainer) return;
-    const isSingleColumn = window.innerWidth <= 1024;
+    const isCompactMobile = window.innerWidth <= 768;
 
-    if (isSingleColumn) {
+    if (isCompactMobile) {
       if (this.heroVisual.parentElement !== this.heroContent) {
         this.heroContent.appendChild(this.heroVisual);
       }
@@ -227,10 +232,29 @@ export class UIManager {
       section.id = `scene-${proj.id}`;
       section.dataset.index = (index + 1).toString();
 
+      const stage = document.createElement('div');
+      stage.className = 'project-stage';
+
       // Card semântico do projeto
       const card = document.createElement('div');
       card.className = 'project-card';
       card.dataset.projectIndex = index.toString();
+
+      // Elemento 3D integrado no fluxo do cartão para visualização mobile (<= 768px)
+      if (proj.element3D) {
+        const mobileStage = document.createElement('div');
+        mobileStage.className = 'project-mobile-stage';
+
+        const mobileImg = document.createElement('img');
+        mobileImg.src = proj.element3D;
+        mobileImg.alt = `Ilustração do projeto ${proj.title}`;
+        mobileImg.className = 'project-mobile-visual';
+        mobileImg.loading = index === 0 ? 'eager' : 'lazy';
+        mobileImg.decoding = 'async';
+
+        mobileStage.appendChild(mobileImg);
+        card.appendChild(mobileStage);
+      }
 
       const badge = document.createElement('span');
       badge.className = 'project-badge';
@@ -268,7 +292,8 @@ export class UIManager {
       card.appendChild(desc);
       card.appendChild(actions);
 
-      section.appendChild(card);
+      stage.appendChild(card);
+      section.appendChild(stage);
       this.projectsContainer.appendChild(section);
     });
   }
@@ -457,34 +482,51 @@ export class UIManager {
       });
     }
 
-    // 3. Suavização de visibilidade e transform dos cards HTML
-    const isSingleColumn = window.innerWidth <= 1024;
-    this.parallax.sectionElements.forEach((section, idx) => {
-      const card = section.querySelector('.project-card, .hero-content, .closing-container');
-      if (!card) return;
+    // 3. Suavização de visibilidade e transform dos cards HTML (usando cache de cards e métricas)
+    const isCompactMobile = window.innerWidth <= 768;
+    const reduced = this.parallax.prefersReducedMotion;
+    for (let idx = 0; idx < this.sectionCards.length; idx++) {
+      const card = this.sectionCards[idx];
+      if (!card) continue;
+
+      if (reduced || isCompactMobile) {
+        card.style.opacity = '1';
+        card.style.transform = 'none';
+        continue;
+      }
 
       const metrics = this.parallax.getSectionMetrics(idx);
       if (metrics.inView) {
         let opacity;
         if (idx === 0) {
-          // O painel Hero permanece 100% visível e sólido durante a visualização inicial
-          // Só inicia o fade out após o usuário rolar além de 15% da altura da viewport
           const heroScrollOffset = Math.max(0, this.parallax.currentScroll - (window.innerHeight * 0.15));
           const heroExitProgress = Math.min(Math.max(heroScrollOffset / (window.innerHeight * 0.75), 0), 1);
           opacity = Math.max(0, 1 - heroExitProgress * 1.2);
         } else {
-          opacity = Math.min(Math.max((metrics.visibility - 0.1) / 0.9, 0), 1);
+          opacity = Math.min(Math.max((metrics.visibility - 0.08) / 0.92, 0), 1);
         }
-        const translateY = metrics.distanceRatio * (isSingleColumn ? 14 : 35);
+        const translateY = metrics.distanceRatio * 28;
         card.style.opacity = opacity.toFixed(3);
         card.style.transform = `translateY(${translateY.toFixed(1)}px)`;
       } else {
         card.style.opacity = '0';
       }
-    });
+    }
 
     // 4. Parallax multicamada do Hero (Guanabara em primeiro plano + Logo Gafanhoto atrás dele)
     if (this.heroLogoLayer || this.heroAvatarLayer) {
+      if (reduced || isCompactMobile) {
+        if (this.heroLogoLayer) {
+          this.heroLogoLayer.style.transform = 'translate3d(-50%, -50%, 0)';
+          this.heroLogoLayer.style.opacity = '0.95';
+        }
+        if (this.heroAvatarLayer) {
+          this.heroAvatarLayer.style.transform = 'none';
+          this.heroAvatarLayer.style.opacity = '1';
+        }
+        return;
+      }
+
       const heroMetrics = this.parallax.getSectionMetrics(0);
 
       if (heroMetrics.inView) {
@@ -494,34 +536,31 @@ export class UIManager {
         const heroExitProgress = Math.min(Math.max(heroScrollOffset / (window.innerHeight * 0.75), 0), 1);
         const heroLayerAlpha = Math.max(0, 1 - heroExitProgress * 1.2);
 
-        // Camada Traseira: Logo Gafanhoto (Movimento Parallax de fundo com profundidade Z acentuada)
         if (this.heroLogoLayer) {
-          const logoParallaxY = heroMetrics.distanceRatio * (isSingleColumn ? 65 : 140);
-          const logoMouseX = mouseX * (isSingleColumn ? -10 : -18);
-          const logoMouseY = mouseY * (isSingleColumn ? -7 : -12);
-          const logoRot = (heroMetrics.distanceRatio * (isSingleColumn ? 3 : 6)) + (mouseX * -2);
-          const logoScale = 1 + Math.sin(time * 0.0018) * 0.02;
+          const logoParallaxY = heroMetrics.distanceRatio * 120;
+          const logoMouseX = mouseX * -16;
+          const logoMouseY = mouseY * -10;
+          const logoRot = (heroMetrics.distanceRatio * 5) + (mouseX * -1.8);
+          const logoScale = 1 + Math.sin(time * 0.0018) * 0.018;
 
           this.heroLogoLayer.style.transform = `translate3d(calc(-50% + ${logoMouseX.toFixed(1)}px), calc(-50% + ${(logoParallaxY + logoMouseY).toFixed(1)}px), 0) rotate(${logoRot.toFixed(2)}deg) scale(${logoScale.toFixed(3)})`;
           this.heroLogoLayer.style.opacity = heroLayerAlpha.toFixed(3);
         }
 
-        // Camada Frontal: Foto Gustavo Guanabara (Movimento Parallax mais sutil + levitação senoidal)
         if (this.heroAvatarLayer) {
-          const avatarParallaxY = heroMetrics.distanceRatio * (isSingleColumn ? 30 : 60);
-          const levitation = Math.sin(time * 0.0022) * (isSingleColumn ? 5 : 9);
-          const avatarMouseX = mouseX * (isSingleColumn ? 8 : 16);
-          const avatarMouseY = mouseY * (isSingleColumn ? 6 : 12);
+          const avatarParallaxY = heroMetrics.distanceRatio * 52;
+          const levitation = Math.sin(time * 0.0022) * 8;
+          const avatarMouseX = mouseX * 14;
+          const avatarMouseY = mouseY * 10;
 
           this.heroAvatarLayer.style.transform = `translate3d(${avatarMouseX.toFixed(1)}px, ${(avatarParallaxY + levitation + avatarMouseY).toFixed(1)}px, 0)`;
           this.heroAvatarLayer.style.opacity = heroLayerAlpha.toFixed(3);
         }
 
-        // Aura de Brilho / Glow atmosférico
         if (this.heroGlowAura) {
-          const glowPulse = 0.65 + Math.sin(time * 0.002) * 0.2;
-          const glowParallaxY = heroMetrics.distanceRatio * (isSingleColumn ? 45 : 90);
-          this.heroGlowAura.style.transform = `translate3d(${(mouseX * (isSingleColumn ? -4 : -8)).toFixed(1)}px, ${(glowParallaxY + mouseY * (isSingleColumn ? -3 : -6)).toFixed(1)}px, 0) scale(${glowPulse.toFixed(2)})`;
+          const glowPulse = 0.65 + Math.sin(time * 0.002) * 0.18;
+          const glowParallaxY = heroMetrics.distanceRatio * 80;
+          this.heroGlowAura.style.transform = `translate3d(${(mouseX * -7).toFixed(1)}px, ${(glowParallaxY + mouseY * -5).toFixed(1)}px, 0) scale(${glowPulse.toFixed(2)})`;
           this.heroGlowAura.style.opacity = Math.max(0, (heroLayerAlpha * glowPulse)).toFixed(3);
         }
       } else {

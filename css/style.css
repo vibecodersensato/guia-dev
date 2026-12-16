@@ -210,12 +210,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 3rem 2rem;
+  padding: 3rem clamp(1.5rem, 4vw, 3.5rem);
   box-sizing: border-box;
 }
 
 /* ==========================================================================
-   TELA INICIAL: HERO SCENE (RN-001 / RN-002)
+   TELA INICIAL: HERO SCENE
    ========================================================================== */
 
 .hero-scene {
@@ -223,7 +223,7 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  padding: 4rem 2rem;
+  padding: 3.5rem clamp(2rem, 4vw, 4rem);
   pointer-events: auto;
   position: relative;
   overflow: hidden;
@@ -234,23 +234,23 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  max-width: 1240px;
-  gap: 3.5rem;
+  max-width: 1400px;
+  gap: clamp(2rem, 4vw, 4.5rem);
   margin: 0 auto;
   position: relative;
   z-index: 2;
 }
 
 .hero-content {
-  flex: 1 1 560px;
-  max-width: 620px;
-  padding: 2.75rem;
-  background: rgba(8, 11, 18, 0.92);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  flex: 1 1 600px;
+  max-width: 680px;
+  padding: 2.75rem 3rem;
+  background: rgba(8, 11, 18, 0.9);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 28px;
-  box-shadow: 0 30px 65px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  box-shadow: 0 30px 65px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.1);
   transition: transform var(--transition-smooth), opacity var(--transition-smooth);
   will-change: transform, opacity;
 }
@@ -359,9 +359,9 @@
    ========================================================================== */
 
 .hero-visual {
-  flex: 1 1 480px;
-  max-width: 540px;
-  height: 520px;
+  flex: 1 1 500px;
+  max-width: 580px;
+  height: 540px;
   position: relative;
   display: flex;
   align-items: center;
@@ -440,34 +440,65 @@
 }
 
 /* ==========================================================================
-   CENAS DOS PROJETOS (RN-003, RN-004, RN-006, RN-008)
+   CENAS DOS PROJETOS
    ========================================================================== */
 
 .project-scene {
   display: flex;
-  justify-content: flex-start;
+  justify-content: center;
   align-items: center;
-  padding: 4rem 8vw;
+  padding: 3.5rem clamp(2rem, 5vw, 5rem);
+}
+
+.project-stage {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-right: 4.5rem;
+  box-sizing: border-box;
 }
 
 /* Alternância elegante de layout por projeto */
-.project-scene:nth-child(even) {
+.project-scene:nth-child(even) .project-stage {
   justify-content: flex-end;
 }
 
 .project-card {
   position: relative;
   width: 100%;
-  max-width: 520px;
+  max-width: 560px;
   background: var(--bg-card);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--border-card);
   border-radius: 24px;
-  padding: 2.75rem;
-  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  padding: 2.5rem 2.75rem;
+  box-shadow: 0 28px 56px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.1);
   transition: transform var(--transition-smooth), border-color var(--transition-fast), box-shadow var(--transition-smooth);
   pointer-events: auto;
+}
+
+/* Elemento 3D integrado no fluxo do cartão (exibido apenas em telas mobile <= 768px) */
+.project-mobile-stage {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-bottom: 1rem;
+  position: relative;
+}
+
+.project-mobile-visual {
+  width: auto;
+  max-width: 82%;
+  max-height: 210px;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.65));
 }
 
 .project-card:hover {
@@ -550,24 +581,25 @@
    ========================================================================== */
 
 .closing-scene {
+  min-height: auto;
   text-align: center;
   flex-direction: column;
   justify-content: center;
-  padding: 5rem 2rem 4rem;
+  padding: 5.5rem clamp(1.5rem, 4vw, 3.5rem) 5rem;
 }
 
 .closing-container {
-  max-width: 980px;
+  max-width: 1120px;
   width: 100%;
   background: var(--bg-card);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--border-card);
   border-radius: 28px;
-  padding: 3.5rem 2.5rem;
+  padding: 3.25rem 2.75rem;
   box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6);
   pointer-events: auto;
-  margin-bottom: 3rem;
+  margin-bottom: 0;
 }
 
 /* Emblema solto e limpo da marca Gafanhoto no painel de encerramento */
@@ -690,52 +722,91 @@
 }
 
 /* ==========================================================================
-   RESPONSIVIDADE E DISPOSITIVOS MÓVEIS (MOBILE & TABLET)
+   RESPONSIVIDADE EM 3 FAIXAS: TABLET (769px–1100px) E MOBILE (<= 768px)
    ========================================================================== */
 
-/* ==========================================================================
-   RESPONSIVIDADE: TELAS COMPACTAS E INTERMEDIÁRIAS (ATÉ 1024px)
-   Cobre tablets, janelas redimensionadas e smartphones
-   ========================================================================== */
-
-@media (max-width: 1024px) {
+/* Faixa intermediária: Tablets e janelas médias (769px a 1100px) */
+@media (max-width: 1100px) {
   #nav-dots {
-    display: none; /* Barra ultrafina no topo garante experiência 100% limpa */
+    display: none;
   }
 
   .scene {
-    min-height: 100vh;
-    min-height: 100dvh;
-    padding: 2.25rem 1.5rem;
-    padding-top: max(2.25rem, env(safe-area-inset-top));
-    padding-bottom: max(2.25rem, env(safe-area-inset-bottom));
+    padding: 2.5rem 1.75rem;
   }
 
-  /* --- HERO SCENE UNIFICADA (PAINEL SÓLIDO COM IMAGENS INTEGRADAS DENTRO DO CARD) --- */
+  .hero-container {
+    gap: 2rem;
+  }
+
+  .hero-content {
+    flex: 1 1 54%;
+    max-width: none;
+    padding: 2rem 2.25rem;
+  }
+
+  .hero-visual {
+    flex: 1 1 44%;
+    max-width: 420px;
+    height: 390px;
+  }
+
+  .hero-glow-aura {
+    width: 320px;
+    height: 320px;
+  }
+
+  .project-stage {
+    padding-right: 0;
+  }
+
+  .project-card {
+    max-width: 460px;
+    padding: 2rem 2.15rem;
+  }
+
+  .closing-scene {
+    padding: 4rem 1.75rem 6rem;
+  }
+
+  .closing-container {
+    max-width: 860px;
+    padding: 2.75rem 2rem;
+  }
+}
+
+/* Faixa compacta: Smartphones (<= 768px) — Coluna única fluida + Modo Visual Leve */
+@media (max-width: 768px) {
+  .scene {
+    min-height: auto;
+    padding: 1.5rem 1rem;
+  }
+
   .hero-scene {
-    padding-top: max(2.5rem, env(safe-area-inset-top));
-    padding-bottom: max(2rem, env(safe-area-inset-bottom));
+    min-height: 92vh;
+    min-height: 92dvh;
+    padding-top: max(2rem, env(safe-area-inset-top));
+    padding-bottom: 1.5rem;
     justify-content: center;
   }
 
   .hero-container {
-    width: 100%;
-    display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
-    margin-bottom: 0.5rem;
+    gap: 0;
   }
 
   .hero-content {
     width: 100%;
     max-width: 560px;
-    padding: 2rem 1.75rem 1.25rem;
-    border-radius: 26px;
-    background: rgba(8, 11, 18, 0.95); /* Fundo 100% sólido e encorpado */
-    -webkit-backdrop-filter: blur(24px);
-    backdrop-filter: blur(24px);
+    padding: 1.65rem 1.35rem 1.35rem;
+    border-radius: 22px;
+    background: rgba(10, 14, 24, 0.94);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     border: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: 0 30px 65px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    box-shadow: 0 20px 42px rgba(0, 0, 0, 0.72);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -743,34 +814,34 @@
   }
 
   .hero-badge {
-    margin-bottom: 0.95rem;
+    margin-bottom: 0.8rem;
   }
 
   .hero-title {
-    font-size: clamp(1.85rem, 5vw, 2.4rem);
-    margin-bottom: 0.85rem;
+    font-size: clamp(1.75rem, 6.2vw, 2.25rem);
+    margin-bottom: 0.75rem;
   }
 
   .hero-subtitle {
-    font-size: 0.98rem;
+    font-size: 0.95rem;
     line-height: 1.55;
-    margin-bottom: 0.95rem;
-    max-width: 480px;
+    margin-bottom: 1rem;
+    max-width: 460px;
   }
 
   .hero-author-tag {
-    font-size: 0.85rem;
-    padding: 0.45rem 1.15rem;
-    margin-bottom: 0.15rem; /* Encostado com elegância no palco visual */
+    font-size: 0.88rem;
+    padding: 0.5rem 1.15rem;
+    margin-bottom: 0.5rem;
   }
 
-  /* Palco Visual integrado DENTRO do painel de conteúdo, puxado para cima */
+  /* Palco visual integrado com respiro natural (sem margens negativas apertadas) */
   .hero-content .hero-visual,
   .hero-visual {
     width: 100%;
-    max-width: 340px;
-    height: 265px;
-    margin: -1.85rem auto -0.5rem; /* Puxado e aproximado com firmeza do autor */
+    max-width: 290px;
+    height: 220px;
+    margin: 0.5rem auto 0;
     position: relative;
     display: flex;
     align-items: center;
@@ -778,197 +849,145 @@
   }
 
   .hero-glow-aura {
-    width: 280px;
-    height: 280px;
+    display: none;
   }
 
   .hero-logo-layer {
-    max-width: 300px;
-    top: 44%;
+    max-width: 245px;
+    top: 46%;
   }
 
   .hero-avatar-layer {
-    max-width: 275px;
+    max-width: 225px;
   }
 
+  .hero-avatar-img {
+    filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.72));
+  }
 
-  /* --- CENAS DE PROJETOS (EMPILHAMENTO VERTICAL CINEMATOGRÁFICO) --- */
-  .project-scene,
-  .project-scene:nth-child(even) {
-    flex-direction: column;
-    justify-content: flex-end; /* Card acomodado na base, liberando o terço superior para o Canvas */
-    align-items: center;
-    padding: 1rem 1.5rem max(2.25rem, env(safe-area-inset-bottom));
+  .highlight-ai {
+    filter: none;
+  }
+
+  /* Cenas de projetos mobile: elemento visual no fluxo acima do texto, sem sobreposição */
+  .project-scene {
+    min-height: auto;
+    padding: 1.25rem 1rem;
+  }
+
+  .project-stage,
+  .project-scene:nth-child(even) .project-stage {
+    justify-content: center;
+    padding-right: 0;
   }
 
   .project-card {
     width: 100%;
-    max-width: 540px;
-    margin-top: auto;
-    padding: 1.85rem 1.5rem;
-    border-radius: 22px;
-    background: rgba(8, 11, 18, 0.92);
-    -webkit-backdrop-filter: blur(24px);
-    backdrop-filter: blur(24px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: 0 25px 55px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.15);
-  }
-
-  .closing-container {
-    max-width: 640px;
-    padding: 2.75rem 1.75rem;
-    background: rgba(8, 11, 18, 0.92);
-    -webkit-backdrop-filter: blur(24px);
-    backdrop-filter: blur(24px);
-  }
-}
-
-/* Smartphones (<= 768px) - Ajustes Ergonômicos e Escala Aumentada */
-@media (max-width: 768px) {
-  .scene {
-    padding: 1.5rem 1.25rem;
-  }
-
-  .hero-content {
-    max-width: 500px;
-    padding: 1.5rem 1.25rem 0.65rem;
-    border-radius: 22px;
-  }
-
-  .hero-badge {
-    margin-bottom: 0.75rem;
-  }
-
-  .hero-title {
-    font-size: clamp(1.7rem, 5vw, 2.15rem);
-  }
-
-  .hero-subtitle {
-    font-size: 0.92rem;
-    margin-bottom: 0.75rem;
-  }
-
-  .hero-author-tag {
-    margin-bottom: 0.1rem; /* Encostado com elegância no palco visual */
-  }
-
-  .hero-content .hero-visual,
-  .hero-visual {
-    max-width: 300px;
-    height: 245px;
-    margin: -1.75rem auto -0.5rem; /* Puxado para cima aproximando do autor */
-  }
-
-  .hero-glow-aura {
-    width: 250px;
-    height: 250px;
-  }
-
-  .hero-logo-layer {
-    max-width: 265px;
-    top: 43%;
-  }
-
-  .hero-avatar-layer {
-    max-width: 245px;
-  }
-
-  .project-card {
-    max-width: 500px;
-    padding: 1.6rem 1.25rem;
+    max-width: 560px;
+    padding: 1.45rem 1.25rem 1.55rem;
     border-radius: 20px;
+    background: rgba(10, 14, 24, 0.92);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.65);
+  }
+
+  .project-mobile-stage {
+    display: flex;
+  }
+
+  .project-badge {
+    margin-bottom: 0.55rem;
   }
 
   .project-title {
-    font-size: clamp(1.45rem, 5vw, 1.85rem);
+    font-size: clamp(1.45rem, 5.5vw, 1.85rem);
+    margin-bottom: 0.8rem;
   }
 
   .project-description {
-    font-size: 0.9rem;
+    font-size: 0.94rem;
+    line-height: 1.6;
+    margin-bottom: 1.35rem;
   }
 
   .btn-cta {
     width: 100%;
     justify-content: center;
-    padding: 0.95rem 1.5rem;
+    padding: 0.9rem 1.4rem;
     min-height: 48px;
   }
 
+  .closing-scene {
+    padding: 2rem 1rem 6rem;
+  }
+
   .closing-container {
-    padding: 2.25rem 1.25rem;
+    padding: 2rem 1.25rem;
     border-radius: 22px;
+    background: rgba(10, 14, 24, 0.94);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 
   .closing-title {
-    font-size: clamp(1.75rem, 5vw, 2.3rem);
+    font-size: clamp(1.75rem, 5.5vw, 2.25rem);
   }
 
   .closing-bio {
-    font-size: 0.92rem;
+    font-size: 0.94rem;
+    margin-bottom: 1.75rem;
   }
 
   .social-links-grid {
     grid-template-columns: 1fr;
+    gap: 0.9rem;
   }
 }
 
-/* Telas Ultrafinas ou Compactas (ex: iPhone SE, aparelhos < 400px de largura) */
+/* Telas Ultrafinas (ex: iPhone SE, aparelhos < 400px de largura) */
 @media (max-width: 400px) {
   .hero-content {
-    padding: 1.25rem 1rem 0.5rem;
-  }
-
-  .hero-badge {
-    margin-bottom: 0.65rem;
-  }
-
-  .hero-subtitle {
-    margin-bottom: 0.65rem;
-  }
-
-  .hero-author-tag {
-    margin-bottom: 0.1rem;
+    padding: 1.35rem 1rem 1rem;
   }
 
   .hero-content .hero-visual,
   .hero-visual {
-    max-width: 260px;
-    height: 225px;
-    margin: -1.5rem auto -0.4rem;
-  }
-
-  .hero-glow-aura {
-    width: 215px;
-    height: 215px;
+    max-width: 245px;
+    height: 195px;
   }
 
   .hero-logo-layer {
-    max-width: 230px;
-    top: 43%;
-  }
-
-  .hero-avatar-layer {
     max-width: 210px;
   }
 
+  .hero-avatar-layer {
+    max-width: 195px;
+  }
+
   .hero-title {
-    font-size: 1.65rem;
+    font-size: 1.6rem;
+  }
+
+  .project-mobile-visual {
+    max-height: 175px;
   }
 
   .project-card {
-    padding: 1.35rem 1rem;
+    padding: 1.25rem 1rem 1.35rem;
   }
 
   .closing-container {
-    padding: 1.75rem 1rem;
+    padding: 1.65rem 1rem;
   }
 }
 
 /* Telas com Altura Reduzida (Modo Paisagem / Landscape em Celulares) */
-@media (max-height: 640px) and (orientation: landscape) {
-  .scene {
-    min-height: 120vh;
-    padding: 2rem 1.5rem;
+@media (max-height: 540px) and (orientation: landscape) {
+  .hero-scene {
+    min-height: auto;
+    padding: 1.5rem;
   }
 
   .hero-container {
@@ -977,18 +996,17 @@
   }
 
   .hero-visual {
-    max-width: 240px;
-    height: 220px;
+    max-width: 220px;
+    height: 200px;
   }
+}
 
-  .project-scene,
-  .project-scene:nth-child(even) {
-    flex-direction: row;
-    justify-content: space-between;
-  }
-
-  .project-card {
-    max-width: 48%;
-    margin-top: 0;
+/* Respeito à preferência de movimento reduzido do sistema */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
