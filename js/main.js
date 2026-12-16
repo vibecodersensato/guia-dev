@@ -32,9 +32,9 @@ class App {
 
       // 2. Pré-carregar todas as imagens dos projetos, Hero e Closing com feedback visual
       const additionalImages = [
-        projectData.hero?.avatarImage || projectData.author?.avatar || 'images/guanabara-gafanhoto.png',
-        projectData.hero?.logoImage || projectData.author?.logo || 'images/logo-gafanhoto.png',
-        projectData.closing?.logo || projectData.author?.logo || 'images/logo-gafanhoto.png'
+        projectData.hero?.avatarImage || projectData.author?.avatar || 'images/guanabara-gafanhoto.webp',
+        projectData.hero?.logoImage || projectData.author?.logo || 'images/logo-gafanhoto.webp',
+        projectData.closing?.logo || projectData.author?.logo || 'images/logo-gafanhoto.webp'
       ].filter(Boolean);
       const imageMap = await preloadAllProjectImages(projectData.projects, (pct, loaded, total) => {
         const visualPct = 25 + Math.round((pct / 100) * 65); // Mapeia de 25% a 90%

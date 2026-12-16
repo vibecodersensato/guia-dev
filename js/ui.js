@@ -196,8 +196,8 @@ export class UIManager {
     const heroData = this.projectData.hero || {};
     const author = this.projectData.author || {};
 
-    const logoSrc = heroData.logoImage || author.logo || 'images/logo-gafanhoto.png';
-    const avatarSrc = heroData.avatarImage || author.avatar || 'images/guanabara-gafanhoto.png';
+    const logoSrc = heroData.logoImage || author.logo || 'images/logo-gafanhoto.webp';
+    const avatarSrc = heroData.avatarImage || author.avatar || 'images/guanabara-gafanhoto.webp';
 
     const logoImg = document.querySelector('.hero-logo-img');
     if (logoImg) {
@@ -293,7 +293,7 @@ export class UIManager {
     container.className = 'closing-container';
 
     // 1. Emblema solto com a logo (se configurada e não desativada explicitamente)
-    const logoSrc = closingData.logo !== undefined ? closingData.logo : (author.logo || 'images/logo-gafanhoto.png');
+    const logoSrc = closingData.logo !== undefined ? closingData.logo : (author.logo || 'images/logo-gafanhoto.webp');
     if (logoSrc) {
       const emblemWrapper = document.createElement('div');
       emblemWrapper.className = 'closing-brand-emblem';
