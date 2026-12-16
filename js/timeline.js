@@ -123,13 +123,14 @@ export function buildSceneTimeline(projectData) {
 
   const pushSpotlight = () => {
     spotlightSectionIndex = scenes.length;
+    const code = spotlight.navCode || 'UR';
     scenes.push({
       sectionIndex: spotlightSectionIndex,
       type: 'spotlight',
       id: `scene-${spotlight.id || 'urdume'}`,
       name: spotlight.navLabel || spotlight.title || 'Urdume',
-      code: spotlight.navCode || 'UR',
-      pillIndex: spotlight.navLabel || 'Urdume',
+      code,
+      pillIndex: spotlight.pillIndex || code,
       data: spotlight
     });
   };
