@@ -56,7 +56,7 @@
       "backgroundImage": "images/guanaboy-background.png",
       "backgroundColor": "#182030",
       "description": "Um não-tão-emocionante jogo retrô de salto infinito, onde você assume o controle do personagem em um cenário vibrante e desafiador. Salte sobre obstáculos dinâmicos, teste seus reflexos em alta velocidade e quebre seus próprios recordes nesta aventura nostálgica.",
-      "projectUrl": "https://gustavoguanabara.github.io/guana-boy/",
+      "projectUrl": "https://vibecodersensato.github.io/guanaboy/",
       "buttonLabel": "Jogar GuanaBoy"
     },
     {
@@ -67,7 +67,7 @@
       "backgroundImage": "images/timeline-background.png",
       "backgroundColor": "#23182b",
       "description": "Um jogo onde você vai precisar encontrar a data correta de acontecimentos históricos importantes e isso vai contar pontos que você precisa para participar do Top 10. Estudar História da Tecnologia também pode ser divertido!",
-      "projectUrl": "https://gustavoguanabara.github.io/timeline/",
+      "projectUrl": "https://vibecodersensato.github.io/timeline/",
       "buttonLabel": "Voltar no Tempo"
     },
     {
@@ -89,7 +89,7 @@
       "backgroundImage": "images/torre-hanoi-background.png",
       "backgroundColor": "#23182b",
       "description": "O clássico jogo de raciocínio lógico que desafia a mente a compreender a sequência exata para solucionar problemas complexos. Exercite o pensamento analítico e algoritmos recursivos movendo os discos entre as hastes sem sobrepor um disco maior sobre um menor.",
-      "projectUrl": "https://gustavoguanabara.github.io/torre-hanoi/",
+      "projectUrl": "https://vibecodersensato.github.io/torre-hanoi/",
       "buttonLabel": "Desafiar a Torre"
     },
     {
@@ -111,8 +111,19 @@
       "backgroundImage": "images/simulador-wifi-background.png",
       "backgroundColor": "#132338",
       "description": "Um ambiente interativo para teste e visualização de propagação de redes sem fio em espaços arquitetônicos. Mapeie visualmente a dissipação de radiofrequência, identifique barreiras físicas e descubra exatamente onde o sinal enfraquece para otimizar qualquer conexão.",
-      "projectUrl": "https://gustavoguanabara.github.io/simulador-wifi/",
+      "projectUrl": "https://vibecodersensato.github.io/simulador-wifi/",
       "buttonLabel": "Explorar o Simulador"
+    },
+    {
+      "id": "quadro-vivo",
+      "title": "Quadro Vivo",
+      "badge": "07 // PRODUTIVIDADE & KANBAN",
+      "element3D": "images/quadro-vivo-elemento.png",
+      "backgroundImage": "images/quadro-vivo-background.png",
+      "backgroundColor": "#131c2e",
+      "description": "Um organizador visual de tarefas no estilo Kanban para gerenciar projetos pessoais e trabalhos sem cadastro e com seus dados salvos localmente. Crie múltiplos quadros, personalize colunas, acompanhe prazos em destaque, organize cartões com etiquetas coloridas e faça backup completo em JSON.",
+      "projectUrl": "https://vibecodersensato.github.io/projeto-kanban/",
+      "buttonLabel": "Organizar no Quadro"
     }
   ]
 }
