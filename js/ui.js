@@ -5,10 +5,19 @@
  * Zero external dependencies.
  */
 
+import {
+  buildSceneTimeline,
+  isValidYouTubeId,
+  buildYouTubeEmbedUrl,
+  buildYouTubeThumbUrl,
+  isSafeHttpUrl
+} from './timeline.js';
+
 export class UIManager {
   constructor(parallaxController, projectData, options = {}) {
     this.parallax = parallaxController;
     this.projectData = projectData;
+    this.timeline = buildSceneTimeline(projectData);
     this.onRequestProjectAssets = typeof options.onRequestProjectAssets === 'function'
       ? options.onRequestProjectAssets
       : null;
@@ -49,7 +58,7 @@ export class UIManager {
 
     // Cacheia os cartões de cada seção uma única vez (zero querySelector no loop)
     this.sectionCards = Array.from(allScenes).map((section) =>
-      section.querySelector('.project-card, .hero-content, .closing-container')
+      section.querySelector('.project-card, .spotlight-card, .hero-content, .closing-container')
     );
 
     // Mapeia os elementos do palco visual do Hero para o parallax multicamadas
@@ -146,15 +155,13 @@ export class UIManager {
 
       this._onAuthorTagClick = (e) => {
         e.preventDefault();
-        const closingIndex = this.projectData.projects.length + 1;
-        this.parallax.scrollToSection(closingIndex);
+        this.parallax.scrollToSection(this.timeline.closingSectionIndex);
       };
 
       this._onAuthorTagKeydown = (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          const closingIndex = this.projectData.projects.length + 1;
-          this.parallax.scrollToSection(closingIndex);
+          this.parallax.scrollToSection(this.timeline.closingSectionIndex);
         }
       };
 
@@ -229,84 +236,277 @@ export class UIManager {
   }
 
   /**
-   * Renderiza os cards dos projetos a partir dos dados do JSON.
+   * Renderiza os cards dos projetos e o painel informativo (quando configurado) na ordem da timeline.
    */
   renderProjects() {
     if (!this.projectsContainer) return;
     this.projectsContainer.innerHTML = '';
 
-    const projects = this.projectData.projects;
+    for (const scene of this.timeline.scenes) {
+      if (scene.type === 'project') {
+        const proj = scene.data;
+        const index = scene.projectIndex;
+        const section = document.createElement('section');
+        section.className = index % 2 === 1 ? 'scene project-scene is-reversed' : 'scene project-scene';
+        section.id = scene.id;
+        section.dataset.index = scene.sectionIndex.toString();
 
-    projects.forEach((proj, index) => {
-      const section = document.createElement('section');
-      section.className = 'scene project-scene';
-      section.id = `scene-${proj.id}`;
-      section.dataset.index = (index + 1).toString();
+        const stage = document.createElement('div');
+        stage.className = 'project-stage';
 
-      const stage = document.createElement('div');
-      stage.className = 'project-stage';
+        // Card semântico do projeto
+        const card = document.createElement('div');
+        card.className = 'project-card';
+        card.dataset.projectIndex = index.toString();
 
-      // Card semântico do projeto
-      const card = document.createElement('div');
-      card.className = 'project-card';
-      card.dataset.projectIndex = index.toString();
+        // Elemento 3D integrado no fluxo do cartão para visualização mobile (<= 768px)
+        if (proj.element3D) {
+          const mobileStage = document.createElement('div');
+          mobileStage.className = 'project-mobile-stage';
 
-      // Elemento 3D integrado no fluxo do cartão para visualização mobile (<= 768px)
-      if (proj.element3D) {
-        const mobileStage = document.createElement('div');
-        mobileStage.className = 'project-mobile-stage';
+          const mobileImg = document.createElement('img');
+          mobileImg.src = proj.element3D;
+          mobileImg.alt = `Ilustração do projeto ${proj.title}`;
+          mobileImg.className = 'project-mobile-visual';
+          mobileImg.loading = index === 0 ? 'eager' : 'lazy';
+          mobileImg.decoding = 'async';
 
-        const mobileImg = document.createElement('img');
-        mobileImg.src = proj.element3D;
-        mobileImg.alt = `Ilustração do projeto ${proj.title}`;
-        mobileImg.className = 'project-mobile-visual';
-        mobileImg.loading = index === 0 ? 'eager' : 'lazy';
-        mobileImg.decoding = 'async';
+          mobileStage.appendChild(mobileImg);
+          card.appendChild(mobileStage);
+        }
 
-        mobileStage.appendChild(mobileImg);
-        card.appendChild(mobileStage);
+        const badge = document.createElement('span');
+        badge.className = 'project-badge';
+        badge.textContent = proj.badge || `PROJETO 0${index + 1}`;
+
+        const title = document.createElement('h2');
+        title.className = 'project-title';
+        title.textContent = proj.title;
+
+        const desc = document.createElement('p');
+        desc.className = 'project-description';
+        desc.textContent = proj.description;
+
+        const actions = document.createElement('div');
+        actions.className = 'project-actions';
+
+        if (proj.projectUrl) {
+          const btn = document.createElement('a');
+          btn.href = proj.projectUrl;
+          btn.target = '_blank';
+          btn.rel = 'noopener noreferrer';
+          btn.className = 'btn-cta';
+
+          const labelSpan = document.createElement('span');
+          labelSpan.textContent = proj.buttonLabel || 'Acessar Projeto';
+          btn.appendChild(labelSpan);
+
+          btn.insertAdjacentHTML('beforeend', `
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          `);
+          actions.appendChild(btn);
+        }
+
+        card.appendChild(badge);
+        card.appendChild(title);
+        card.appendChild(desc);
+        card.appendChild(actions);
+
+        stage.appendChild(card);
+        section.appendChild(stage);
+        this.projectsContainer.appendChild(section);
+      } else if (scene.type === 'spotlight') {
+        const spotlightSection = this.createSpotlightSection(scene);
+        this.projectsContainer.appendChild(spotlightSection);
       }
+    }
+  }
 
+  /**
+   * Monta a cena do painel informativo (ex.: Urdume) com DOM seguro e vídeo incorporado sob demanda.
+   */
+  createSpotlightSection(scene) {
+    const data = scene.data || {};
+    const section = document.createElement('section');
+    section.className = 'scene spotlight-scene';
+    section.id = scene.id;
+    section.dataset.index = scene.sectionIndex.toString();
+
+    const card = document.createElement('div');
+    card.className = 'spotlight-card';
+
+    const grid = document.createElement('div');
+    grid.className = 'spotlight-grid';
+
+    // Coluna editorial
+    const copyCol = document.createElement('div');
+    copyCol.className = 'spotlight-copy';
+
+    const headerRow = document.createElement('div');
+    headerRow.className = 'spotlight-header';
+
+    if (data.logoImage) {
+      const logoWrap = document.createElement('div');
+      logoWrap.className = 'spotlight-logo-wrap';
+
+      const logoImg = document.createElement('img');
+      logoImg.src = data.logoImage;
+      logoImg.alt = data.logoAlt || 'Logo do Urdume';
+      logoImg.className = 'spotlight-logo-img';
+      logoImg.loading = 'lazy';
+      logoImg.decoding = 'async';
+
+      logoWrap.appendChild(logoImg);
+      headerRow.appendChild(logoWrap);
+    }
+
+    if (data.badge) {
       const badge = document.createElement('span');
-      badge.className = 'project-badge';
-      badge.textContent = proj.badge || `PROJETO 0${index + 1}`;
+      badge.className = 'spotlight-badge';
+      badge.textContent = data.badge;
+      headerRow.appendChild(badge);
+    }
 
-      const title = document.createElement('h2');
-      title.className = 'project-title';
-      title.textContent = proj.title;
+    if (headerRow.childNodes.length > 0) {
+      copyCol.appendChild(headerRow);
+    }
 
+    const title = document.createElement('h2');
+    title.className = 'spotlight-title';
+    title.textContent = data.title || 'Construído com Urdume';
+    copyCol.appendChild(title);
+
+    if (data.description) {
       const desc = document.createElement('p');
-      desc.className = 'project-description';
-      desc.textContent = proj.description;
+      desc.className = 'spotlight-description';
+      desc.textContent = data.description;
+      copyCol.appendChild(desc);
+    }
 
-      const actions = document.createElement('div');
-      actions.className = 'project-actions';
+    if (Array.isArray(data.highlights) && data.highlights.length > 0) {
+      const list = document.createElement('ul');
+      list.className = 'spotlight-highlights';
 
-      if (proj.projectUrl) {
-        const btn = document.createElement('a');
-        btn.href = proj.projectUrl;
-        btn.target = '_blank';
-        btn.rel = 'noopener noreferrer';
-        btn.className = 'btn-cta';
-        btn.innerHTML = `
-          <span>${proj.buttonLabel || 'Acessar Projeto'}</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-            <polyline points="12 5 19 12 12 19"></polyline>
-          </svg>
-        `;
-        actions.appendChild(btn);
+      for (const item of data.highlights) {
+        if (typeof item !== 'string' || !item.trim()) continue;
+        const li = document.createElement('li');
+        li.textContent = item;
+        list.appendChild(li);
       }
 
-      card.appendChild(badge);
-      card.appendChild(title);
-      card.appendChild(desc);
-      card.appendChild(actions);
+      if (list.childNodes.length > 0) {
+        copyCol.appendChild(list);
+      }
+    }
 
-      stage.appendChild(card);
-      section.appendChild(stage);
-      this.projectsContainer.appendChild(section);
-    });
+    grid.appendChild(copyCol);
+
+    // Coluna de mídia (vídeo sob demanda + link externo de fallback)
+    const mediaCol = document.createElement('div');
+    mediaCol.className = 'spotlight-media';
+
+    const hasValidVideo = isValidYouTubeId(data.videoId);
+    const videoTitle = data.videoTitle || data.title || 'Vídeo de apresentação';
+
+    if (hasValidVideo) {
+      const videoBox = document.createElement('div');
+      videoBox.className = 'spotlight-video-box';
+
+      const facadeBtn = document.createElement('button');
+      facadeBtn.type = 'button';
+      facadeBtn.className = 'video-facade';
+      facadeBtn.setAttribute('aria-label', `Reproduzir vídeo: ${videoTitle}`);
+
+      const thumbUrl = buildYouTubeThumbUrl(data.videoId);
+      if (thumbUrl) {
+        const thumbImg = document.createElement('img');
+        thumbImg.src = thumbUrl;
+        thumbImg.alt = `Prévia do vídeo: ${videoTitle}`;
+        thumbImg.className = 'video-facade-thumb';
+        thumbImg.loading = 'lazy';
+        thumbImg.decoding = 'async';
+        thumbImg.addEventListener('error', () => {
+          thumbImg.remove();
+        });
+        facadeBtn.appendChild(thumbImg);
+      }
+
+      const overlay = document.createElement('span');
+      overlay.className = 'video-facade-overlay';
+      overlay.setAttribute('aria-hidden', 'true');
+
+      const playBadge = document.createElement('span');
+      playBadge.className = 'video-play-btn';
+      playBadge.innerHTML = `
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <polygon points="8,5 20,12 8,19"></polygon>
+        </svg>
+      `;
+
+      const caption = document.createElement('span');
+      caption.className = 'video-facade-caption';
+      caption.textContent = 'Clique para assistir no site';
+
+      overlay.appendChild(playBadge);
+      overlay.appendChild(caption);
+      facadeBtn.appendChild(overlay);
+
+      facadeBtn.addEventListener('click', () => {
+        const embedUrl = buildYouTubeEmbedUrl(data.videoId);
+        if (!embedUrl) return;
+
+        const iframe = document.createElement('iframe');
+        iframe.className = 'video-embed-frame';
+        iframe.src = embedUrl;
+        iframe.title = videoTitle;
+        iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        iframe.allowFullscreen = true;
+        iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+
+        videoBox.innerHTML = '';
+        videoBox.appendChild(iframe);
+      });
+
+      videoBox.appendChild(facadeBtn);
+      mediaCol.appendChild(videoBox);
+    }
+
+    if (isSafeHttpUrl(data.watchUrl)) {
+      const linkRow = document.createElement('div');
+      linkRow.className = 'spotlight-media-footer';
+
+      const extLink = document.createElement('a');
+      extLink.href = data.watchUrl.trim();
+      extLink.target = '_blank';
+      extLink.rel = 'noopener noreferrer';
+      extLink.className = 'spotlight-external-link';
+
+      const extLabel = document.createElement('span');
+      extLabel.textContent = data.watchLabel || 'Assistir no YouTube';
+      extLink.appendChild(extLabel);
+
+      extLink.insertAdjacentHTML('beforeend', `
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+          <polyline points="15 3 21 3 21 9"></polyline>
+          <line x1="10" y1="14" x2="21" y2="3"></line>
+        </svg>
+      `);
+
+      linkRow.appendChild(extLink);
+      mediaCol.appendChild(linkRow);
+    }
+
+    if (mediaCol.childNodes.length > 0) {
+      grid.appendChild(mediaCol);
+    }
+
+    card.appendChild(grid);
+    section.appendChild(card);
+    return section;
   }
 
   /**
@@ -323,7 +523,7 @@ export class UIManager {
     const closingSection = document.createElement('section');
     closingSection.className = 'scene closing-scene';
     closingSection.id = 'scene-closing';
-    closingSection.dataset.index = (this.projectData.projects.length + 1).toString();
+    closingSection.dataset.index = this.timeline.closingSectionIndex.toString();
 
     const container = document.createElement('div');
     container.className = 'closing-container';
@@ -430,25 +630,19 @@ export class UIManager {
     this.dotElements = [];
     this.mobileNavButtons = [];
 
-    const heroLabel = this.projectData.hero?.navLabel || 'Início';
-    const closingLabel = this.projectData.closing?.navLabel || 'Contatos';
-    const totalProjects = this.projectData.projects.length;
-    const pad2 = (n) => String(n).padStart(2, '0');
-
-    this.sectionsMeta = [
-      { name: heroLabel, code: 'IN', pillIndex: 'Início', index: 0 },
-      ...this.projectData.projects.map((p, idx) => ({
-        name: p.title,
-        code: pad2(idx + 1),
-        pillIndex: `${pad2(idx + 1)}/${pad2(totalProjects)}`,
-        index: idx + 1
-      })),
-      { name: closingLabel, code: 'CT', pillIndex: 'Fim', index: totalProjects + 1 }
-    ];
+    this.sectionsMeta = this.timeline.scenes.map((scene) => ({
+      name: scene.name,
+      code: scene.code,
+      pillIndex: scene.pillIndex,
+      index: scene.sectionIndex,
+      type: scene.type,
+      projectIndex: scene.projectIndex
+    }));
 
     const navigateTo = (sectionIndex) => {
-      if (this.onRequestProjectAssets && sectionIndex >= 1 && sectionIndex <= totalProjects) {
-        this.onRequestProjectAssets(sectionIndex - 1);
+      const targetMeta = this.sectionsMeta[sectionIndex];
+      if (this.onRequestProjectAssets && targetMeta && typeof targetMeta.projectIndex === 'number') {
+        this.onRequestProjectAssets(targetMeta.projectIndex);
       }
       this.closeMobileDrawer(false);
       this.parallax.scrollToSection(sectionIndex);
@@ -459,7 +653,7 @@ export class UIManager {
       if (this.navDotsContainer) {
         const button = document.createElement('button');
         button.type = 'button';
-        button.className = 'nav-dot';
+        button.className = sec.type === 'spotlight' ? 'nav-dot nav-dot--spotlight' : 'nav-dot';
         button.dataset.index = sec.index.toString();
         button.setAttribute('aria-label', `Navegar para ${sec.name}`);
 
@@ -490,7 +684,9 @@ export class UIManager {
         const li = document.createElement('li');
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'mobile-nav-item-btn';
+        btn.className = sec.type === 'spotlight'
+          ? 'mobile-nav-item-btn mobile-nav-item--spotlight'
+          : 'mobile-nav-item-btn';
         btn.dataset.index = sec.index.toString();
 
         const codeSpan = document.createElement('span');
@@ -616,8 +812,9 @@ export class UIManager {
     if (closestIndex !== this.activeSectionIndex) {
       this.activeSectionIndex = closestIndex;
       this.syncActiveNavState(closestIndex);
-      if (this.onRequestProjectAssets && closestIndex >= 1 && closestIndex <= this.projectData.projects.length) {
-        this.onRequestProjectAssets(closestIndex - 1);
+      const activeMeta = this.sectionsMeta[closestIndex];
+      if (this.onRequestProjectAssets && activeMeta && typeof activeMeta.projectIndex === 'number') {
+        this.onRequestProjectAssets(activeMeta.projectIndex);
       }
     }
 

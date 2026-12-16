@@ -6,12 +6,15 @@
  * Zero external dependencies.
  */
 
+import { buildSceneTimeline } from './timeline.js';
+
 export class CanvasEngine {
   constructor(canvasElement, parallaxController, projectData, imageMap) {
     this.canvas = canvasElement;
     this.ctx = canvasElement.getContext('2d', { alpha: false });
     this.parallax = parallaxController;
     this.projectData = projectData;
+    this.timeline = buildSceneTimeline(projectData);
     this.imageMap = imageMap;
 
     this.dpr = 1;
@@ -206,19 +209,25 @@ export class CanvasEngine {
     const reduced = this.parallax.prefersReducedMotion;
     const parallaxScale = reduced ? 0 : (this.isLightMode ? 0.08 : 0.16);
 
-    // Impede vazamento de backgrounds de projetos enquanto a Capa (índice 0)
-    // ou o Encerramento (último índice) estiverem dominando a tela
+    // Impede vazamento de backgrounds de projetos enquanto a Capa (índice 0),
+    // o Painel Informativo (quando presente) ou o Encerramento estiverem dominando a tela
     const heroMetrics = this.parallax.getSectionMetrics(0);
-    const closingMetrics = this.parallax.getSectionMetrics(projects.length + 1);
+    const closingMetrics = this.parallax.getSectionMetrics(this.timeline.closingSectionIndex);
     const heroMask = 1 - Math.min(Math.max((heroMetrics.bgAlpha - 0.15) / 0.65, 0), 1);
     const closingMask = 1 - Math.min(Math.max((closingMetrics.bgAlpha - 0.2) / 0.65, 0), 1);
-    const sceneEnvelope = Math.min(heroMask, closingMask);
+    let spotlightMask = 1;
+    if (this.timeline.spotlightSectionIndex !== null) {
+      const spotlightMetrics = this.parallax.getSectionMetrics(this.timeline.spotlightSectionIndex);
+      spotlightMask = 1 - Math.min(Math.max((spotlightMetrics.bgAlpha - 0.15) / 0.65, 0), 1);
+    }
+    const sceneEnvelope = Math.min(heroMask, closingMask, spotlightMask);
 
     if (sceneEnvelope <= 0.01) return;
 
     for (let index = 0; index < projects.length; index++) {
       const proj = projects[index];
-      const metrics = this.parallax.getSectionMetrics(index + 1);
+      const sectionIndex = this.timeline.projectSectionIndexMap[index];
+      const metrics = this.parallax.getSectionMetrics(sectionIndex);
       const alpha = (metrics.bgAlpha !== undefined ? metrics.bgAlpha : metrics.visibility) * sceneEnvelope;
 
       if (!metrics.inView || alpha <= 0.01) continue;
@@ -289,7 +298,8 @@ export class CanvasEngine {
 
     for (let index = 0; index < projects.length; index++) {
       const proj = projects[index];
-      const metrics = this.parallax.getSectionMetrics(index + 1);
+      const sectionIndex = this.timeline.projectSectionIndexMap[index];
+      const metrics = this.parallax.getSectionMetrics(sectionIndex);
 
       if (!metrics.inView || metrics.visibility <= 0.01) continue;
 
