@@ -90,7 +90,7 @@ export class CanvasEngine {
     this.isCompactMobile = this.width <= 768;
     this.isLightMode = this.detectLightMode();
 
-    const maxDpr = this.parallax.prefersReducedMotion ? 1 : (this.isLightMode ? 1.25 : 2);
+    const maxDpr = this.parallax.prefersReducedMotion ? 1 : (this.isLightMode ? 1.25 : 1.5);
     this.dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
 
     this.canvas.width = Math.round(this.width * this.dpr);
@@ -210,15 +210,20 @@ export class CanvasEngine {
     const parallaxScale = reduced ? 0 : (this.isLightMode ? 0.08 : 0.16);
 
     // Impede vazamento de backgrounds de projetos enquanto a Capa (índice 0),
-    // o Painel Informativo (quando presente) ou o Encerramento estiverem dominando a tela
+    // o Painel Informativo (quando presente) ou o Encerramento estiverem dominando a tela,
+    // usando curva suave (smoothstep) para evitar saltos bruscos no início da rolagem
+    const smoothMask = (alpha, start, span) => {
+      const t = Math.min(Math.max((alpha - start) / span, 0), 1);
+      return 1 - (t * t * (3 - 2 * t));
+    };
     const heroMetrics = this.parallax.getSectionMetrics(0);
     const closingMetrics = this.parallax.getSectionMetrics(this.timeline.closingSectionIndex);
-    const heroMask = 1 - Math.min(Math.max((heroMetrics.bgAlpha - 0.15) / 0.65, 0), 1);
-    const closingMask = 1 - Math.min(Math.max((closingMetrics.bgAlpha - 0.2) / 0.65, 0), 1);
+    const heroMask = smoothMask(heroMetrics.bgAlpha, 0.12, 0.78);
+    const closingMask = smoothMask(closingMetrics.bgAlpha, 0.18, 0.72);
     let spotlightMask = 1;
     if (this.timeline.spotlightSectionIndex !== null) {
       const spotlightMetrics = this.parallax.getSectionMetrics(this.timeline.spotlightSectionIndex);
-      spotlightMask = 1 - Math.min(Math.max((spotlightMetrics.bgAlpha - 0.15) / 0.65, 0), 1);
+      spotlightMask = smoothMask(spotlightMetrics.bgAlpha, 0.12, 0.78);
     }
     const sceneEnvelope = Math.min(heroMask, closingMask, spotlightMask);
 

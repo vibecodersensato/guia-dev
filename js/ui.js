@@ -835,15 +835,17 @@ export class UIManager {
       if (metrics.inView) {
         let opacity;
         if (idx === 0) {
-          const heroScrollOffset = Math.max(0, this.parallax.currentScroll - (window.innerHeight * 0.15));
-          const heroExitProgress = Math.min(Math.max(heroScrollOffset / (window.innerHeight * 0.75), 0), 1);
-          opacity = Math.max(0, 1 - heroExitProgress * 1.2);
+          // Saída suave sincronizada com o scroll real (sem salto de threshold nem conflito com CSS transition)
+          const exitT = Math.min(Math.max((-metrics.distanceRatio - 0.08) / 0.72, 0), 1);
+          const easedExit = exitT * exitT * (3 - 2 * exitT);
+          opacity = Math.max(0, 1 - easedExit);
         } else {
-          opacity = Math.min(Math.max((metrics.visibility - 0.08) / 0.92, 0), 1);
+          const rawVis = Math.min(Math.max((metrics.visibility - 0.06) / 0.94, 0), 1);
+          opacity = rawVis * rawVis * (3 - 2 * rawVis);
         }
-        const translateY = metrics.distanceRatio * 28;
+        const translateY = metrics.distanceRatio * 24;
         card.style.opacity = opacity.toFixed(3);
-        card.style.transform = `translateY(${translateY.toFixed(1)}px)`;
+        card.style.transform = `translate3d(0, ${translateY.toFixed(1)}px, 0)`;
       } else {
         card.style.opacity = '0';
       }
@@ -868,9 +870,8 @@ export class UIManager {
       if (heroMetrics.inView) {
         const mouseX = this.parallax.currentMouseX;
         const mouseY = this.parallax.currentMouseY;
-        const heroScrollOffset = Math.max(0, this.parallax.currentScroll - (window.innerHeight * 0.15));
-        const heroExitProgress = Math.min(Math.max(heroScrollOffset / (window.innerHeight * 0.75), 0), 1);
-        const heroLayerAlpha = Math.max(0, 1 - heroExitProgress * 1.2);
+        const exitT = Math.min(Math.max((-heroMetrics.distanceRatio - 0.08) / 0.72, 0), 1);
+        const heroLayerAlpha = Math.max(0, 1 - (exitT * exitT * (3 - 2 * exitT)));
 
         if (this.heroLogoLayer) {
           const logoParallaxY = heroMetrics.distanceRatio * 120;
