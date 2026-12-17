@@ -4,6 +4,16 @@ Todas as mudanças relevantes deste projeto são registradas aqui.
 
 ## [Não lançado]
 
+## [2.2.0] - 2026-12-17
+
+### Adicionado
+
+- Novo projeto no catálogo interativo: *Fio do Dia* (posição 07 da vitrine, após *Torre de Hanói*), com cenário noturno de fios luminosos e elemento 3D transparente em WebP, ampliando o acervo para 10 projetos.
+
+### Corrigido
+
+- Fluidez da rolagem na transição da capa inicial para o primeiro projeto em telas grandes: removidas transições CSS concorrentes com o loop de animação, unificada a saída da capa e o crossfade dos fundos com curva *smoothstep* e reduzido o custo gráfico em monitores HiDPI.
+
 ## [2.1.0] - 2026-12-16
 
 ### Adicionado

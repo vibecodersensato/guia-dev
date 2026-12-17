@@ -52,7 +52,7 @@ Vitrine pública e interativa que reúne os projetos práticos da iniciativa *Gu
 
 ## Versão atual
 
-2.1.0. O histórico completo está em [CHANGELOG.md](CHANGELOG.md).
+2.2.0. O histórico completo está em [CHANGELOG.md](CHANGELOG.md).
 
 ## 🚀 Como Visualizar
 
