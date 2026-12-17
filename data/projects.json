@@ -136,9 +136,20 @@
       "buttonLabel": "Desafiar a Torre"
     },
     {
+      "id": "fio-do-dia",
+      "title": "Fio do Dia",
+      "badge": "07 // SABEDORIA & MODO DEV",
+      "element3D": "images/fio-do-dia-elemento.webp",
+      "backgroundImage": "images/fio-do-dia-background.webp",
+      "backgroundColor": "#1a1622",
+      "description": "Pílulas diárias de sabedoria em português — curtas, originais, sem propaganda e sem repetições precoces — com baralho de 365 frases, favoritas, sequência diária e compartilhamento em texto ou imagem. E para quem programa, esconde um Modo Dev secreto (thread.do.dia) desbloqueado por desafios de código!",
+      "projectUrl": "https://vibecodersensato.github.io/fio-do-dia/",
+      "buttonLabel": "Ler o Fio do Dia"
+    },
+    {
       "id": "palavra-secreta",
       "title": "Palavra Secreta",
-      "badge": "07 // LÓGICA & VOCABULÁRIO",
+      "badge": "08 // LÓGICA & VOCABULÁRIO",
       "element3D": "images/palavra-secreta-elemento.webp",
       "backgroundImage": "images/palavra-secreta-background.webp",
       "backgroundColor": "#122320",
@@ -149,7 +160,7 @@
     {
       "id": "simulador-wifi",
       "title": "Simulador de Wi-Fi",
-      "badge": "08 // REDES & FÍSICA APLICADA",
+      "badge": "09 // REDES & FÍSICA APLICADA",
       "element3D": "images/simulador-wifi-elemento.webp",
       "backgroundImage": "images/simulador-wifi-background.webp",
       "backgroundColor": "#132338",
@@ -160,7 +171,7 @@
     {
       "id": "quadro-vivo",
       "title": "Quadro Vivo",
-      "badge": "09 // PRODUTIVIDADE & KANBAN",
+      "badge": "10 // PRODUTIVIDADE & KANBAN",
       "element3D": "images/quadro-vivo-elemento.webp",
       "backgroundImage": "images/quadro-vivo-background.webp",
       "backgroundColor": "#131c2e",
