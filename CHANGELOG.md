@@ -4,6 +4,16 @@ Todas as mudanças relevantes deste projeto são registradas aqui.
 
 ## [Não lançado]
 
+## [2.3.0] - 2026-12-19
+
+### Adicionado
+
+- Novo projeto no catálogo interativo: *Detetive de Dados* (posição 08 da vitrine, entre *Fio do Dia* e *Palavra Secreta*), com cenário noturno investigativo e elemento 3D transparente (lupa de latão e disquete dourado) em WebP, ampliando o acervo para 11 projetos.
+
+### Alterado
+
+- Renumeração automática dos prefixos de categoria (`08` a `11`) nos projetos subsequentes do catálogo para refletir a nova ordem da vitrine.
+
 ## [2.2.1] - 2026-12-19
 
 ### Corrigido
