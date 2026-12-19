@@ -148,9 +148,20 @@
       "buttonLabel": "Ler o Fio do Dia"
     },
     {
+      "id": "detetive-de-dados",
+      "title": "Detetive de Dados",
+      "badge": "08 // SQL & INVESTIGAÇÃO",
+      "element3D": "images/detetive-de-dados-elemento.webp",
+      "backgroundImage": "images/detetive-de-dados-background.webp",
+      "backgroundColor": "#1d1712",
+      "description": "Um jogo educativo gratuito para aprender SQL na prática, sem instalar nada. Investigue \"O sumiço do disquete dourado\" ao longo de 5 capítulos e 20 missões — passando de blocos coloridos à escrita livre com SQLite no navegador, dicas em português, quadro de pistas e uma Bancada Livre para experimentar.",
+      "projectUrl": "https://vibecodersensato.github.io/detetive-de-dados/",
+      "buttonLabel": "Investigar o Caso"
+    },
+    {
       "id": "palavra-secreta",
       "title": "Palavra Secreta",
-      "badge": "08 // LÓGICA & VOCABULÁRIO",
+      "badge": "09 // LÓGICA & VOCABULÁRIO",
       "element3D": "images/palavra-secreta-elemento.webp",
       "backgroundImage": "images/palavra-secreta-background.webp",
       "backgroundColor": "#122320",
@@ -162,7 +173,7 @@
       "id": "simulador-wifi",
       "title": "Simulador de Wi-Fi",
       "navLabel": "Simulador Wi-Fi",
-      "badge": "09 // REDES & FÍSICA APLICADA",
+      "badge": "10 // REDES & FÍSICA APLICADA",
       "element3D": "images/simulador-wifi-elemento.webp",
       "backgroundImage": "images/simulador-wifi-background.webp",
       "backgroundColor": "#132338",
@@ -173,7 +184,7 @@
     {
       "id": "quadro-vivo",
       "title": "Quadro Vivo",
-      "badge": "10 // PRODUTIVIDADE & KANBAN",
+      "badge": "11 // PRODUTIVIDADE & KANBAN",
       "element3D": "images/quadro-vivo-elemento.webp",
       "backgroundImage": "images/quadro-vivo-background.webp",
       "backgroundColor": "#131c2e",
