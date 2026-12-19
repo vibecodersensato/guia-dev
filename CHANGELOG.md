@@ -4,6 +4,15 @@ Todas as mudanças relevantes deste projeto são registradas aqui.
 
 ## [Não lançado]
 
+## [2.2.1] - 2026-12-19
+
+### Corrigido
+
+- Trilha lateral de navegação no computador (`> 1100px`): agora permanece recolhida mostrando códigos e marcadores, exibe o nome do item como rótulo flutuante ao passar o cursor ou focar por teclado (com reticências de segurança) e reserva margem direita nas cenas para nunca cobrir o texto dos cartões.
+- Suporte a rótulo curto opcional (`navLabel`) no catálogo declarativo para títulos longos na trilha lateral (*GTA 2D* e *Simulador Wi-Fi*), preservando o título completo nos cartões e na navegação mobile.
+- Espaçamento dos elementos 3D em telas intermediárias (`769px–1100px`): dimensionamento e centralização no espaço livre real ao lado do cartão para reduzir a sobreposição.
+- Fluidez ao retornar rapidamente de painéis inferiores para o *Início* em telas médias e grandes: removidas transições CSS concorrentes com o loop de animação, suavizado o custo de filtros e desfoque na capa com camada GPU dedicada para o avatar, limitado o deslocamento das partículas em saltos longos e ajustado o retorno ao topo para `window.scrollTo({ top: 0 })`.
+
 ## [2.2.0] - 2026-12-17
 
 ### Adicionado
