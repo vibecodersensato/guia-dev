@@ -91,3 +91,40 @@ test('catálogo spotlight e CSP em index.html estão corretamente configurados',
   assert.match(html, /img-src 'self' data: https:\/\/i\.ytimg\.com/, 'CSP deve autorizar miniaturas i.ytimg.com');
   assert.match(html, /script-src 'self'/, 'CSP deve manter script-src self');
 });
+
+test('navLabel opcional personaliza o rótulo da trilha lateral sem alterar o título completo', () => {
+  const catalog = loadCatalog();
+  const timeline = buildSceneTimeline(catalog);
+
+  const gta = timeline.scenes.find((scene) => scene.id === 'scene-gta-2d');
+  assert.ok(gta, 'cena gta-2d deve existir');
+  assert.equal(gta.name, 'GTA: Missão Vibe Coding');
+  assert.equal(gta.navLabel, 'GTA 2D');
+
+  const wifi = timeline.scenes.find((scene) => scene.id === 'scene-simulador-wifi');
+  assert.ok(wifi, 'cena simulador-wifi deve existir');
+  assert.equal(wifi.name, 'Simulador de Wi-Fi');
+  assert.equal(wifi.navLabel, 'Simulador Wi-Fi');
+
+  const hanoi = timeline.scenes.find((scene) => scene.id === 'scene-torre-hanoi');
+  assert.ok(hanoi, 'cena torre-hanoi deve existir');
+  assert.equal(hanoi.navLabel, hanoi.name, 'sem navLabel deve cair no título completo');
+
+  const customBlank = {
+    ...catalog,
+    projects: [{ ...catalog.projects[0], navLabel: '   ' }]
+  };
+  const customTimeline = buildSceneTimeline(customBlank);
+  const customScene = customTimeline.scenes.find((scene) => scene.id === 'scene-gta-2d');
+  assert.equal(customScene.navLabel, customScene.name, 'navLabel em branco deve cair no título completo');
+});
+
+test('trilha lateral desktop permanece recolhida com rótulo flutuante e folga reservada nas cenas', () => {
+  const css = fs.readFileSync(path.join(appRoot, 'css', 'style.css'), 'utf8');
+  assert.match(css, /--nav-rail-clearance:/, 'variável de folga da trilha lateral deve estar definida');
+  assert.match(css, /\.nav-dot-label\s*\{[^}]*position:\s*absolute/s, 'rótulo da trilha deve flutuar sem alargar a barra');
+  assert.match(css, /\.nav-dot-label\s*\{[^}]*text-overflow:\s*ellipsis/s, 'rótulo da trilha deve usar reticências de segurança');
+  assert.doesNotMatch(css, /\.nav-dot\.is-active\s+\.nav-dot-label\s*,/, 'cena ativa não deve forçar abertura permanente do rótulo');
+  assert.doesNotMatch(css, /\.nav-rail:hover\s+\.nav-dot-label/, 'hover na trilha não deve expandir todos os rótulos ao mesmo tempo');
+  assert.match(css, /@media\s*\(min-width:\s*1101px\)\s*\{[^}]*padding-right:\s*max\(var\(--nav-rail-clearance\)/s, 'cenas desktop devem reservar margem direita para a trilha');
+});

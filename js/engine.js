@@ -258,7 +258,7 @@ export class CanvasEngine {
    */
   renderParticles(ctx, w, h, time) {
     ctx.save();
-    const scrollDelta = this.parallax.targetScroll - this.parallax.currentScroll;
+    const scrollDelta = Math.max(Math.min(this.parallax.targetScroll - this.parallax.currentScroll, 120), -120);
     const mouseX = this.parallax.currentMouseX;
     const mouseY = this.parallax.currentMouseY;
     const mouseAmp = this.isLightMode ? 10 : 20;
@@ -320,24 +320,36 @@ export class CanvasEngine {
 
       // Normalização por área visual constante: mantém peso equilibrado entre elementos verticais e horizontais
       const aspect = elementImg.naturalWidth / elementImg.naturalHeight;
+      const tabletSidePad = 28; // padding lateral em @media (max-width: 1100px) (1.75rem)
+      const tabletGap = 24;
+      const tabletCardWidth = Math.min(460, w * 0.54);
+      const tabletFreeWidth = Math.max(140, w - (tabletSidePad * 2) - tabletCardWidth - tabletGap);
+
       const targetSide = isTablet
-        ? Math.min(w * 0.34, h * 0.44, 340)
+        ? Math.min(tabletFreeWidth * 0.88, h * 0.44, 340)
         : Math.min(w * 0.34, h * 0.50, 450);
       const rawW = targetSide * Math.sqrt(aspect);
       const rawH = targetSide / Math.sqrt(aspect);
-      const maxW = isTablet ? Math.min(w * 0.42, 400) : Math.min(w * 0.40, 540);
+      const maxW = isTablet ? Math.min(tabletFreeWidth - 12, 400) : Math.min(w * 0.40, 540);
       const maxH = isTablet ? Math.min(h * 0.56, 440) : Math.min(h * 0.64, 560);
       const fit = Math.min(1, maxW / rawW, maxH / rawH);
       const drawWidth = rawW * fit * scaleFactor;
       const drawHeight = rawH * fit * scaleFactor;
 
-      // Mantém distância curta e constante entre a borda interna do cartão e a borda do elemento 3D,
-      // liberando margens laterais amplas para o background em monitores largos
-      const innerAnchor = isTablet ? 14 : 18;
-      const centerOffset = innerAnchor + (drawWidth / 2);
-      const targetCenterX = (index % 2 === 0)
-        ? (w * 0.5) + centerOffset
-        : (w * 0.5) - centerOffset;
+      // Em tablets (769px–1100px), centraliza o elemento 3D no espaço livre real ao lado do cartão
+      // evitando que o cartão cubra a ilustração; no desktop (> 1100px), mantém ancoragem próxima ao centro
+      let targetCenterX;
+      if (isTablet) {
+        targetCenterX = (index % 2 === 0)
+          ? (w - tabletSidePad) - (tabletFreeWidth / 2)
+          : tabletSidePad + (tabletFreeWidth / 2);
+      } else {
+        const innerAnchor = 18;
+        const centerOffset = innerAnchor + (drawWidth / 2);
+        targetCenterX = (index % 2 === 0)
+          ? (w * 0.5) + centerOffset
+          : (w * 0.5) - centerOffset;
+      }
       const targetCenterY = h * 0.5;
 
       const parallaxSpeedFactor = reduced ? 0 : (isTablet ? 0.36 : 0.52);

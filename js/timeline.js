@@ -81,6 +81,7 @@ export function resolveSpotlightInsertIndex(projectCount, position = 'middle') {
  *     type: 'hero' | 'project' | 'spotlight' | 'closing',
  *     id: string,
  *     name: string,
+ *     navLabel: string,
  *     code: string,
  *     pillIndex: string,
  *     projectIndex?: number,
@@ -116,6 +117,7 @@ export function buildSceneTimeline(projectData) {
     type: 'hero',
     id: 'scene-hero',
     name: heroLabel,
+    navLabel: heroLabel,
     code: 'IN',
     pillIndex: 'Início',
     data: projectData?.hero || {}
@@ -124,11 +126,13 @@ export function buildSceneTimeline(projectData) {
   const pushSpotlight = () => {
     spotlightSectionIndex = scenes.length;
     const code = spotlight.navCode || 'UR';
+    const spotlightLabel = spotlight.navLabel || spotlight.title || 'Urdume';
     scenes.push({
       sectionIndex: spotlightSectionIndex,
       type: 'spotlight',
       id: `scene-${spotlight.id || 'urdume'}`,
-      name: spotlight.navLabel || spotlight.title || 'Urdume',
+      name: spotlightLabel,
+      navLabel: spotlightLabel,
       code,
       pillIndex: spotlight.pillIndex || code,
       data: spotlight
@@ -142,11 +146,15 @@ export function buildSceneTimeline(projectData) {
   projects.forEach((proj, idx) => {
     const sectionIndex = scenes.length;
     projectSectionIndexMap[idx] = sectionIndex;
+    const shortLabel = (typeof proj.navLabel === 'string' && proj.navLabel.trim())
+      ? proj.navLabel.trim()
+      : proj.title;
     scenes.push({
       sectionIndex,
       type: 'project',
       id: `scene-${proj.id}`,
       name: proj.title,
+      navLabel: shortLabel,
       code: pad2(idx + 1),
       pillIndex: `${pad2(idx + 1)}/${pad2(totalProjects)}`,
       projectIndex: idx,
@@ -164,6 +172,7 @@ export function buildSceneTimeline(projectData) {
     type: 'closing',
     id: 'scene-closing',
     name: closingLabel,
+    navLabel: closingLabel,
     code: 'CT',
     pillIndex: 'Fim',
     data: projectData?.closing || {}

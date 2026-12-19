@@ -251,10 +251,11 @@ export class ParallaxController {
    */
   scrollToSection(index) {
     if (!this.sectionElements[index]) return;
-    const targetElement = this.sectionElements[index];
-    targetElement.scrollIntoView({
-      behavior: this.prefersReducedMotion ? 'auto' : 'smooth',
-      block: 'start'
-    });
+    const behavior = this.prefersReducedMotion ? 'auto' : 'smooth';
+    if (index === 0) {
+      window.scrollTo({ top: 0, behavior });
+      return;
+    }
+    this.sectionElements[index].scrollIntoView({ behavior, block: 'start' });
   }
 }

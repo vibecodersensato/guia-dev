@@ -632,6 +632,7 @@ export class UIManager {
 
     this.sectionsMeta = this.timeline.scenes.map((scene) => ({
       name: scene.name,
+      navLabel: scene.navLabel || scene.name,
       code: scene.code,
       pillIndex: scene.pillIndex,
       index: scene.sectionIndex,
@@ -659,7 +660,7 @@ export class UIManager {
 
         const label = document.createElement('span');
         label.className = 'nav-dot-label';
-        label.textContent = sec.name;
+        label.textContent = sec.navLabel;
 
         const code = document.createElement('span');
         code.className = 'nav-dot-code';

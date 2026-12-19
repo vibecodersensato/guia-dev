@@ -72,6 +72,7 @@
     {
       "id": "gta-2d",
       "title": "GTA: Missão Vibe Coding",
+      "navLabel": "GTA 2D",
       "badge": "01 // MUNDO ABERTO & AÇÃO RETRÔ",
       "element3D": "images/gta-2d-elemento.webp",
       "backgroundImage": "images/gta-2d-background.webp",
@@ -160,6 +161,7 @@
     {
       "id": "simulador-wifi",
       "title": "Simulador de Wi-Fi",
+      "navLabel": "Simulador Wi-Fi",
       "badge": "09 // REDES & FÍSICA APLICADA",
       "element3D": "images/simulador-wifi-elemento.webp",
       "backgroundImage": "images/simulador-wifi-background.webp",
