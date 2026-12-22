@@ -170,10 +170,21 @@
       "buttonLabel": "Decifrar a Palavra"
     },
     {
+      "id": "rede-viva",
+      "title": "Rede Viva",
+      "badge": "10 // REDES & SIMULAÇÃO",
+      "element3D": "images/rede-viva-elemento.webp",
+      "backgroundImage": "images/rede-viva-background.webp",
+      "backgroundColor": "#101c2c",
+      "description": "Um jogo educativo gratuito em visão isométrica para entender na prática por que uma rede fica lenta ou cai, sem jargões técnicos. Monte a rede com cabos, fibra, roteadores e antenas ao longo de 12 fases progressivas e observe os pacotes circulando para aprender sobre gargalo, prioridade e rotas alternativas.",
+      "projectUrl": "https://vibecodersensato.github.io/rede-viva/",
+      "buttonLabel": "Jogar Rede Viva"
+    },
+    {
       "id": "simulador-wifi",
       "title": "Simulador de Wi-Fi",
       "navLabel": "Simulador Wi-Fi",
-      "badge": "10 // REDES & FÍSICA APLICADA",
+      "badge": "11 // REDES & FÍSICA APLICADA",
       "element3D": "images/simulador-wifi-elemento.webp",
       "backgroundImage": "images/simulador-wifi-background.webp",
       "backgroundColor": "#132338",
@@ -184,7 +195,7 @@
     {
       "id": "quadro-vivo",
       "title": "Quadro Vivo",
-      "badge": "11 // PRODUTIVIDADE & KANBAN",
+      "badge": "12 // PRODUTIVIDADE & KANBAN",
       "element3D": "images/quadro-vivo-elemento.webp",
       "backgroundImage": "images/quadro-vivo-background.webp",
       "backgroundColor": "#131c2e",
