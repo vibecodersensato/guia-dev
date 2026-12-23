@@ -70,10 +70,21 @@
   },
   "projects": [
     {
+      "id": "mundo-python",
+      "title": "Mundo Python",
+      "badge": "01 // PLATAFORMA 2D & 8 BITS",
+      "element3D": "images/mundo-python-elemento.webp",
+      "backgroundImage": "images/mundo-python-background.webp",
+      "backgroundColor": "#142118",
+      "description": "Um jogo gratuito de plataforma 2D em estilo 8 bits no navegador, estrelado pelo professor Guanabara, sem cadastro e sem propagandas. Ande, corra com efeito de café, encare saltos precisos e acerte blocos interativos em uma aventura retrô ligada ao universo do Curso em Vídeo.",
+      "projectUrl": "https://vibecodersensato.github.io/mundo-python/",
+      "buttonLabel": "Jogar Mundo Python"
+    },
+    {
       "id": "gta-2d",
       "title": "GTA: Missão Vibe Coding",
       "navLabel": "GTA 2D",
-      "badge": "01 // MUNDO ABERTO & AÇÃO RETRÔ",
+      "badge": "02 // MUNDO ABERTO & AÇÃO RETRÔ",
       "element3D": "images/gta-2d-elemento.webp",
       "backgroundImage": "images/gta-2d-background.webp",
       "backgroundColor": "#1a1626",
@@ -84,7 +95,7 @@
     {
       "id": "guanaboy",
       "title": "GuanaBoy",
-      "badge": "02 // ARCADE & PLATAFORMA",
+      "badge": "03 // ARCADE & PLATAFORMA",
       "element3D": "images/guanaboy-elemento.webp",
       "backgroundImage": "images/guanaboy-background.webp",
       "backgroundColor": "#182030",
@@ -95,7 +106,7 @@
     {
       "id": "horta-encantada",
       "title": "Horta Encantada",
-      "badge": "03 // SIMULAÇÃO & TEMPO REAL",
+      "badge": "04 // SIMULAÇÃO & TEMPO REAL",
       "element3D": "images/horta-encantada-elemento.webp",
       "backgroundImage": "images/horta-encantada-background.webp",
       "backgroundColor": "#13261d",
@@ -106,7 +117,7 @@
     {
       "id": "timeline",
       "title": "Timeline Tech",
-      "badge": "04 // ACONTECIMENTOS HISTÓRICOS",
+      "badge": "05 // ACONTECIMENTOS HISTÓRICOS",
       "element3D": "images/timeline-elemento.webp",
       "backgroundImage": "images/timeline-background.webp",
       "backgroundColor": "#23182b",
@@ -117,7 +128,7 @@
     {
       "id": "tamanho-real",
       "title": "Tamanho Real",
-      "badge": "05 // HISTÓRIA & ESCALA",
+      "badge": "06 // HISTÓRIA & ESCALA",
       "element3D": "images/tamanho-real-elemento.webp",
       "backgroundImage": "images/tamanho-real-background.webp",
       "backgroundColor": "#14212b",
@@ -128,7 +139,7 @@
     {
       "id": "torre-hanoi",
       "title": "Torre de Hanói",
-      "badge": "06 // RACIOCÍNIO & ALGORITMOS",
+      "badge": "07 // RACIOCÍNIO & ALGORITMOS",
       "element3D": "images/torre-hanoi-elemento.webp",
       "backgroundImage": "images/torre-hanoi-background.webp",
       "backgroundColor": "#23182b",
@@ -139,7 +150,7 @@
     {
       "id": "fio-do-dia",
       "title": "Fio do Dia",
-      "badge": "07 // SABEDORIA & MODO DEV",
+      "badge": "08 // SABEDORIA & MODO DEV",
       "element3D": "images/fio-do-dia-elemento.webp",
       "backgroundImage": "images/fio-do-dia-background.webp",
       "backgroundColor": "#1a1622",
@@ -150,7 +161,7 @@
     {
       "id": "detetive-de-dados",
       "title": "Detetive de Dados",
-      "badge": "08 // SQL & INVESTIGAÇÃO",
+      "badge": "09 // SQL & INVESTIGAÇÃO",
       "element3D": "images/detetive-de-dados-elemento.webp",
       "backgroundImage": "images/detetive-de-dados-background.webp",
       "backgroundColor": "#1d1712",
@@ -161,7 +172,7 @@
     {
       "id": "palavra-secreta",
       "title": "Palavra Secreta",
-      "badge": "09 // LÓGICA & VOCABULÁRIO",
+      "badge": "10 // LÓGICA & VOCABULÁRIO",
       "element3D": "images/palavra-secreta-elemento.webp",
       "backgroundImage": "images/palavra-secreta-background.webp",
       "backgroundColor": "#122320",
@@ -172,7 +183,7 @@
     {
       "id": "rede-viva",
       "title": "Rede Viva",
-      "badge": "10 // REDES & SIMULAÇÃO",
+      "badge": "11 // REDES & SIMULAÇÃO",
       "element3D": "images/rede-viva-elemento.webp",
       "backgroundImage": "images/rede-viva-background.webp",
       "backgroundColor": "#101c2c",
@@ -184,7 +195,7 @@
       "id": "simulador-wifi",
       "title": "Simulador de Wi-Fi",
       "navLabel": "Simulador Wi-Fi",
-      "badge": "11 // REDES & FÍSICA APLICADA",
+      "badge": "12 // REDES & FÍSICA APLICADA",
       "element3D": "images/simulador-wifi-elemento.webp",
       "backgroundImage": "images/simulador-wifi-background.webp",
       "backgroundColor": "#132338",
@@ -195,7 +206,7 @@
     {
       "id": "quadro-vivo",
       "title": "Quadro Vivo",
-      "badge": "12 // PRODUTIVIDADE & KANBAN",
+      "badge": "13 // PRODUTIVIDADE & KANBAN",
       "element3D": "images/quadro-vivo-elemento.webp",
       "backgroundImage": "images/quadro-vivo-background.webp",
       "backgroundColor": "#131c2e",

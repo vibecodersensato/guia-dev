@@ -110,9 +110,10 @@ test('navLabel opcional personaliza o rótulo da trilha lateral sem alterar o t�
   assert.ok(hanoi, 'cena torre-hanoi deve existir');
   assert.equal(hanoi.navLabel, hanoi.name, 'sem navLabel deve cair no título completo');
 
+  const gtaProject = catalog.projects.find((project) => project.id === 'gta-2d');
   const customBlank = {
     ...catalog,
-    projects: [{ ...catalog.projects[0], navLabel: '   ' }]
+    projects: [{ ...gtaProject, navLabel: '   ' }]
   };
   const customTimeline = buildSceneTimeline(customBlank);
   const customScene = customTimeline.scenes.find((scene) => scene.id === 'scene-gta-2d');
